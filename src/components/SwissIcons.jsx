@@ -176,6 +176,16 @@ export function LockGilIcon({ className = 'w-4 h-4' }) {
   );
 }
 
+/** Monochrome Python Logo SVG for [ Código Python ] */
+export function PythonLogoIcon({ className = 'w-4 h-4' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
+      <path d="M11.914 2C6.83 2 7.15 4.205 7.15 4.205l.006 2.284h4.85v.686H5.23S2 6.809 2 11.9c0 5.091 2.82 4.91 2.82 4.91h1.682v-2.362s-.091-2.82 2.775-2.82h4.782s2.685.043 2.685-2.596V4.64S17.15 2 11.914 2zm-2.66 1.54a.87.87 0 1 1 0 1.74.87.87 0 0 1 0-1.74z" />
+      <path d="M12.086 22c5.084 0 4.764-2.205 4.764-2.205l-.006-2.284h-4.85v-.686h6.776S22 17.191 22 12.1c0-5.091-2.82-4.91-2.82-4.91h-1.682v2.362s.091 2.82-2.775 2.82H9.941s-2.685-.043-2.685 2.596v4.392S6.85 22 12.086 22zm2.66-1.54a.87.87 0 1 1 0-1.74.87.87 0 0 1 0 1.74z" />
+    </svg>
+  );
+}
+
 /** Copy Geometric SVG */
 export function CopyIcon({ className = 'w-3.5 h-3.5' }) {
   return (

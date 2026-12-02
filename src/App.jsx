@@ -9,7 +9,7 @@ import SampleSortVisualizer from './components/SampleSortVisualizer';
 import BitonicVisualizer from './components/BitonicVisualizer';
 import AlgorithmIcon from './components/AlgorithmIcon';
 import MetricsPanel, { AlgoTheoryDrawerContent } from './components/MetricsPanel';
-import CodeViewer from './components/CodeViewer';
+import FloatingCodeWindow from './components/FloatingCodeWindow';
 import SlideDrawer from './components/SlideDrawer';
 import RaceArena from './components/RaceArena';
 import AmdahlLab from './components/AmdahlLab';
@@ -251,7 +251,8 @@ export default function App() {
             onShuffle={handleShuffle}
             speed={speed}
             setSpeed={setSpeed}
-            onOpenCodeDrawer={() => setCodeDrawerOpen(true)}
+            onOpenCodeDrawer={() => setCodeDrawerOpen((o) => !o)}
+            codeWindowOpen={codeDrawerOpen}
             onOpenTheoryDrawer={() => setTheoryDrawerOpen(true)}
             onLoadClassicExample={
               hasClassicPreset ? () => handleLoadClassicExample(selectedAlgo) : null
@@ -389,23 +390,23 @@ export default function App() {
               step={currentStep}
               numWorkers={numWorkers}
               arraySize={arraySize}
-              onOpenCodeDrawer={() => setCodeDrawerOpen(true)}
-              onOpenTheoryDrawer={() => setTheoryDrawerOpen(true)}
             />
           </div>
 
-          {/* Progressive Disclosure Drawers */}
-          <SlideDrawer
+          {/* Non-blocking Floating Python Execution Pop-up */}
+          <FloatingCodeWindow
             open={codeDrawerOpen}
             onClose={() => setCodeDrawerOpen(false)}
-            title={`Código Python · ${currentAlgoDef.name}`}
-            subtitle={`Implementación paralela sincronizada · Línea activa ${currentStep?.highlightCodeLine || 1}`}
-          >
-            <CodeViewer
-              selectedAlgo={selectedAlgo}
-              activeLine={currentStep?.highlightCodeLine}
-            />
-          </SlideDrawer>
+            selectedAlgo={selectedAlgo}
+            algoName={currentAlgoDef.name}
+            activeLine={currentStep?.highlightCodeLine}
+            isPlaying={isPlaying}
+            setIsPlaying={setIsPlaying}
+            currentStepIndex={currentStepIndex}
+            totalSteps={steps.length || 1}
+            onStepBack={handleStepBack}
+            onStepForward={handleStepForward}
+          />
 
           <SlideDrawer
             open={theoryDrawerOpen}

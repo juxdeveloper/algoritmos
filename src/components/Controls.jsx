@@ -9,7 +9,7 @@ import {
   StepBackIcon,
   StepForwardIcon,
   ResetIcon,
-  CodeBracketIcon,
+  PythonLogoIcon,
   SigmaIcon,
 } from './SwissIcons';
 
@@ -35,6 +35,7 @@ export default function Controls({
   speed,
   setSpeed,
   onOpenCodeDrawer,
+  codeWindowOpen = false,
   onOpenTheoryDrawer,
   onLoadClassicExample,
 }) {
@@ -240,9 +241,15 @@ export default function Controls({
         <button
           type="button"
           onClick={onOpenCodeDrawer}
-          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 border-2 border-[#111111] bg-[#FAF8F5] text-[#111111] font-mono text-xs font-bold rounded-none hover:bg-[#111111] hover:text-[#F4F1EA] transition-colors"
+          aria-pressed={codeWindowOpen}
+          className={[
+            'inline-flex items-center gap-1.5 px-2.5 py-1.5 border-2 border-[#111111] font-mono text-xs font-bold rounded-none transition-colors',
+            codeWindowOpen
+              ? 'bg-[#111111] text-[#F4F1EA]'
+              : 'bg-[#FAF8F5] text-[#111111] hover:bg-[#111111] hover:text-[#F4F1EA]',
+          ].join(' ')}
         >
-          <CodeBracketIcon className="w-3.5 h-3.5" />
+          <PythonLogoIcon className="w-4 h-4 shrink-0" />
           <span>Código Python</span>
         </button>
 

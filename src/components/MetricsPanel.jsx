@@ -1,7 +1,6 @@
 import React from 'react';
 import { PARALLEL_ALGORITHMS } from '../algorithms';
 import { getWorkerColor, getWorkerTextColor } from '../constants/theme';
-import { CodeBracketIcon, SigmaIcon } from './SwissIcons';
 
 const STATE_LABELS = {
   idle: 'INACTIVO',
@@ -77,8 +76,6 @@ export default function MetricsPanel({
   step,
   numWorkers,
   arraySize,
-  onOpenCodeDrawer,
-  onOpenTheoryDrawer,
 }) {
   const algo = PARALLEL_ALGORITHMS[selectedAlgo] || PARALLEL_ALGORITHMS.mergesort;
 
@@ -234,26 +231,6 @@ export default function MetricsPanel({
             </div>
           </div>
         </div>
-      </div>
-
-      {/* Bottom Quick Drawer Triggers */}
-      <div className="shrink-0 p-2.5 bg-[#EFECE6] border-t-2 border-[#111111] grid grid-cols-2 gap-2">
-        <button
-          type="button"
-          onClick={onOpenCodeDrawer}
-          className="inline-flex items-center justify-center gap-1.5 px-2 py-2 border-2 border-[#111111] bg-[#FAF8F5] shadow-brutal font-mono text-[11px] font-bold hover:bg-[#111111] hover:text-[#F4F1EA] transition-colors"
-        >
-          <CodeBracketIcon className="w-3.5 h-3.5 shrink-0" />
-          <span className="truncate">Python</span>
-        </button>
-        <button
-          type="button"
-          onClick={onOpenTheoryDrawer}
-          className="inline-flex items-center justify-center gap-1.5 px-2 py-2 border-2 border-[#111111] bg-[#FAF8F5] shadow-brutal font-mono text-[11px] font-bold hover:bg-[#111111] hover:text-[#F4F1EA] transition-colors"
-        >
-          <SigmaIcon className="w-3.5 h-3.5 shrink-0" />
-          <span className="truncate">Teoría</span>
-        </button>
       </div>
     </aside>
   );

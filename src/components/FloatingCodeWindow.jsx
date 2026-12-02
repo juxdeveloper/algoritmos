@@ -9,9 +9,12 @@ import {
   StepForwardIcon,
 } from './SwissIcons';
 
+const MIN_WIDTH = 340;
+const MIN_HEIGHT = 210;
+
 /**
- * Non-blocking, draggable Swiss Brutalist floating pop-up for live line-by-line
- * Python code execution while the simulation runs.
+ * Non-blocking, draggable & 8-direction MS Windows-style resizable
+ * Swiss Brutalist floating pop-up for live line-by-line Python code execution.
  */
 export default function FloatingCodeWindow({
   open,
@@ -26,9 +29,15 @@ export default function FloatingCodeWindow({
   onStepBack,
   onStepForward,
 }) {
-  const [pos, setPos] = useState({ x: 0, y: 0 });
-  const [dragging, setDragging] = useState(false);
-  const dragStartRef = useRef({ mouseX: 0, mouseY: 0, startX: 0, startY: 0 });
+  const [rect, setRect] = useState(() => {
+    const w = typeof window !== 'undefined' ? Math.min(520, window.innerWidth - 32) : 520;
+    const h = 380;
+    const x = typeof window !== 'undefined' ? Math.max(16, window.innerWidth - w - 16) : 16;
+    const y = typeof window !== 'undefined' ? Math.max(64, window.innerHeight - h - 44) : 64;
+    return { x, y, width: w, height: h };
+  });
+
+  const actionRef = useRef(null);
 
   useEffect(() => {
     if (!open) return;
@@ -40,34 +49,85 @@ export default function FloatingCodeWindow({
   }, [open, onClose]);
 
   useEffect(() => {
-    if (!dragging) return;
-    const handleMove = (e) => {
-      const dx = e.clientX - dragStartRef.current.mouseX;
-      const dy = e.clientY - dragStartRef.current.mouseY;
-      setPos({
-        x: dragStartRef.current.startX + dx,
-        y: dragStartRef.current.startY + dy,
-      });
+    const handleMouseMove = (e) => {
+      const act = actionRef.current;
+      if (!act) return;
+
+      const dx = e.clientX - act.startMouseX;
+      const dy = e.clientY - act.startMouseY;
+      const maxW = window.innerWidth - 16;
+      const maxH = window.innerHeight - 16;
+
+      if (act.type === 'drag') {
+        const nextX = Math.max(0, Math.min(window.innerWidth - act.startRect.width, act.startRect.x + dx));
+        const nextY = Math.max(0, Math.min(window.innerHeight - 44, act.startRect.y + dy));
+        setRect((prev) => ({ ...prev, x: nextX, y: nextY }));
+        return;
+      }
+
+      if (act.type === 'resize') {
+        const { dir, startRect } = act;
+        let { x, y, width, height } = startRect;
+
+        if (dir.includes('e')) {
+          width = Math.max(MIN_WIDTH, Math.min(maxW - x, startRect.width + dx));
+        }
+        if (dir.includes('s')) {
+          height = Math.max(MIN_HEIGHT, Math.min(maxH - y, startRect.height + dy));
+        }
+        if (dir.includes('w')) {
+          const proposedW = Math.max(MIN_WIDTH, Math.min(startRect.x + startRect.width, startRect.width - dx));
+          x = startRect.x + (startRect.width - proposedW);
+          width = proposedW;
+        }
+        if (dir.includes('n')) {
+          const proposedH = Math.max(MIN_HEIGHT, Math.min(startRect.y + startRect.height, startRect.height - dy));
+          y = startRect.y + (startRect.height - proposedH);
+          height = proposedH;
+        }
+
+        setRect({ x, y, width, height });
+      }
     };
-    const handleUp = () => setDragging(false);
-    window.addEventListener('mousemove', handleMove);
-    window.addEventListener('mouseup', handleUp);
+
+    const handleMouseUp = () => {
+      if (actionRef.current) {
+        actionRef.current = null;
+        document.body.style.userSelect = '';
+      }
+    };
+
+    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mouseup', handleMouseUp);
     return () => {
-      window.removeEventListener('mousemove', handleMove);
-      window.removeEventListener('mouseup', handleUp);
+      window.removeEventListener('mousemove', handleMouseMove);
+      window.removeEventListener('mouseup', handleMouseUp);
     };
-  }, [dragging]);
+  }, []);
 
   if (!open) return null;
 
-  const handleHeaderMouseDown = (e) => {
+  const startDrag = (e) => {
     if (e.target.closest('button')) return;
-    setDragging(true);
-    dragStartRef.current = {
-      mouseX: e.clientX,
-      mouseY: e.clientY,
-      startX: pos.x,
-      startY: pos.y,
+    document.body.style.userSelect = 'none';
+    actionRef.current = {
+      type: 'drag',
+      startMouseX: e.clientX,
+      startMouseY: e.clientY,
+      startRect: { ...rect },
+    };
+  };
+
+  const startResize = (dir) => (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    document.body.style.userSelect = 'none';
+    actionRef.current = {
+      type: 'resize',
+      dir,
+      startMouseX: e.clientX,
+      startMouseY: e.clientY,
+      startRect: { ...rect },
     };
   };
 
@@ -75,14 +135,29 @@ export default function FloatingCodeWindow({
     <div
       role="dialog"
       aria-label={`Código Python · ${algoName}`}
-      style={{ transform: `translate3d(${pos.x}px, ${pos.y}px, 0)` }}
-      className="fixed bottom-4 right-4 z-40 w-[min(94vw,520px)] max-h-[68vh] bg-[#FAF8F5] border-2 border-[#111111] shadow-brutal-lg flex flex-col overflow-hidden"
+      style={{
+        left: `${rect.x}px`,
+        top: `${rect.y}px`,
+        width: `${rect.width}px`,
+        height: `${rect.height}px`,
+      }}
+      className="fixed z-40 bg-[#FAF8F5] border-2 border-[#111111] shadow-brutal-lg flex flex-col"
     >
+      {/* 8-direction MS Windows-style border & corner resize handles */}
+      <div onMouseDown={startResize('n')} className="absolute -top-1.5 left-2 right-2 h-2.5 cursor-ns-resize z-50" />
+      <div onMouseDown={startResize('s')} className="absolute -bottom-1.5 left-2 right-2 h-2.5 cursor-ns-resize z-50" />
+      <div onMouseDown={startResize('w')} className="absolute top-2 bottom-2 -left-1.5 w-2.5 cursor-ew-resize z-50" />
+      <div onMouseDown={startResize('e')} className="absolute top-2 bottom-2 -right-1.5 w-2.5 cursor-ew-resize z-50" />
+      <div onMouseDown={startResize('nw')} className="absolute -top-1.5 -left-1.5 w-3.5 h-3.5 cursor-nwse-resize z-50" />
+      <div onMouseDown={startResize('ne')} className="absolute -top-1.5 -right-1.5 w-3.5 h-3.5 cursor-nesw-resize z-50" />
+      <div onMouseDown={startResize('sw')} className="absolute -bottom-1.5 -left-1.5 w-3.5 h-3.5 cursor-nesw-resize z-50" />
+      <div onMouseDown={startResize('se')} className="absolute -bottom-1.5 -right-1.5 w-3.5 h-3.5 cursor-nwse-resize z-50" />
+
       {/* Draggable Header Bar with Live Playback Controls */}
       <div
-        onMouseDown={handleHeaderMouseDown}
+        onMouseDown={startDrag}
         className="shrink-0 px-3 py-2 bg-[#111111] text-[#F4F1EA] flex items-center justify-between gap-2 cursor-move select-none"
-        title="Arrastra para mover la ventana"
+        title="Arrastra para mover · Bordes para redimensionar"
       >
         <div className="flex items-center gap-2 min-w-0">
           <PythonLogoIcon className="w-4 h-4 shrink-0 text-[#F4F1EA]" />
@@ -146,8 +221,20 @@ export default function FloatingCodeWindow({
       </div>
 
       {/* Synchronized Code Content */}
-      <div className="flex-1 min-h-0 overflow-y-auto p-2.5 bg-[#F4F1EA]">
+      <div className="flex-1 min-h-0 overflow-auto p-2.5 bg-[#F4F1EA]">
         <CodeViewer selectedAlgo={selectedAlgo} activeLine={activeLine} />
+      </div>
+
+      {/* Subtle Bottom-Right Grip Indicator */}
+      <div
+        onMouseDown={startResize('se')}
+        title="Redimensionar ventana"
+        className="absolute bottom-0.5 right-0.5 w-3 h-3 cursor-nwse-resize pointer-events-auto flex items-end justify-end p-0.5"
+      >
+        <svg viewBox="0 0 8 8" className="w-2.5 h-2.5 text-[#111111]/60" fill="none">
+          <line x1="2" y1="8" x2="8" y2="2" stroke="currentColor" strokeWidth="1.2" />
+          <line x1="5" y1="8" x2="8" y2="5" stroke="currentColor" strokeWidth="1.2" />
+        </svg>
       </div>
     </div>
   );

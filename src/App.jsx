@@ -8,6 +8,7 @@ import RadixVisualizer from './components/RadixVisualizer';
 import SampleSortVisualizer from './components/SampleSortVisualizer';
 import BitonicVisualizer from './components/BitonicVisualizer';
 import AlgorithmIcon from './components/AlgorithmIcon';
+import { GitHubLogoIcon } from './components/SwissIcons';
 import MetricsPanel, { AlgoTheoryDrawerContent } from './components/MetricsPanel';
 import FloatingCodeWindow from './components/FloatingCodeWindow';
 import SlideDrawer from './components/SlideDrawer';
@@ -427,6 +428,28 @@ export default function App() {
 
       {/* TAB 04 — MATRIZ TEÓRICA */}
       {activeTab === 'theory' && <TheoryModal />}
+
+      {/* Global Bottom-Right "Hecho en México" Footer Bar */}
+      <footer className="shrink-0 bg-[#EFECE6] border-t-2 border-[#111111] px-3 py-1 flex items-center justify-end gap-3 text-[11px] font-mono">
+        <span className="inline-flex items-center gap-1.5 text-[#111111] font-semibold">
+          <span className="inline-flex border border-[#111111] h-2.5 w-4 overflow-hidden shrink-0" aria-hidden="true">
+            <span className="flex-1 bg-[#2A6F4E]" />
+            <span className="flex-1 bg-[#FAF8F5]" />
+            <span className="flex-1 bg-[#D9381E]" />
+          </span>
+          <span>Hecho en México</span>
+        </span>
+        <span className="text-[#57554F]" aria-hidden="true">·</span>
+        <a
+          href="https://github.com/juxdeveloper/algoritmos"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-1.5 font-bold text-[#111111] hover:text-[#D9381E] transition-colors"
+        >
+          <GitHubLogoIcon className="w-3.5 h-3.5 shrink-0" />
+          <span>juxdeveloper/algoritmos</span>
+        </a>
+      </footer>
     </div>
   );
 }

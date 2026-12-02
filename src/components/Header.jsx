@@ -1,5 +1,11 @@
 import React, { useState } from 'react';
-import { OrdenadorLogo, CloseIcon } from './SwissIcons';
+import { OrdenadorLogo, CloseIcon, GitHubLogoIcon } from './SwissIcons';
+
+const TEAM_MEMBERS = [
+  { name: 'Angel Joseph', username: 'juxdeveloper' },
+  { name: 'Hanniel Cardoso', username: 'HannDev2' },
+  { name: 'Luis Mondragon', username: 'mondrexzu' },
+];
 
 const NAV_TABS = [
   { id: 'simulator', num: '01', label: 'Simulador' },
@@ -119,7 +125,7 @@ export default function Header({ activeTab, setActiveTab }) {
               </button>
             </div>
 
-            <div className="p-4 space-y-4 text-xs">
+            <div className="p-4 space-y-3.5 text-xs">
               <div className="border-b border-[#111111] pb-3 space-y-1">
                 <div className="font-display font-bold uppercase text-[11px] text-[#57554F]">
                   Institución &amp; Curso
@@ -130,6 +136,42 @@ export default function Header({ activeTab, setActiveTab }) {
                 <p className="text-[#57554F]">
                   Equipo: Algoritmos de Ordenamiento Paralelos · Semestre 2026
                 </p>
+              </div>
+
+              {/* Team Members with GitHub Avatars & Profile Links */}
+              <div className="border-b border-[#111111] pb-3">
+                <div className="font-display font-bold uppercase text-[11px] text-[#57554F] mb-2">
+                  Integrantes del Equipo
+                </div>
+                <div className="space-y-1.5">
+                  {TEAM_MEMBERS.map((member) => (
+                    <a
+                      key={member.username}
+                      href={`https://github.com/${member.username}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="flex items-center justify-between gap-2.5 border border-[#111111] bg-[#F4F1EA] px-2.5 py-1.5 hover:bg-[#111111] hover:text-[#F4F1EA] transition-colors group"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <img
+                          src={`https://github.com/${member.username}.png?size=64`}
+                          alt={member.name}
+                          className="w-7 h-7 border border-[#111111] bg-[#FAF8F5] object-cover shrink-0"
+                          loading="lazy"
+                        />
+                        <div className="min-w-0 leading-tight">
+                          <div className="font-sans font-bold text-xs truncate">
+                            {member.name}
+                          </div>
+                          <div className="font-mono text-[10px] text-[#57554F] group-hover:text-[#EFECE6]/80 truncate">
+                            @{member.username}
+                          </div>
+                        </div>
+                      </div>
+                      <GitHubLogoIcon className="w-3.5 h-3.5 shrink-0 opacity-75 group-hover:opacity-100" />
+                    </a>
+                  ))}
+                </div>
               </div>
 
               <div className="border-b border-[#111111] pb-3">
@@ -156,15 +198,23 @@ export default function Header({ activeTab, setActiveTab }) {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between text-[11px] font-mono">
-                <span className="text-[#57554F]">Repositorio fuente</span>
+              {/* "Get it on GitHub" Badge */}
+              <div className="flex justify-center pt-0.5">
                 <a
-                  href="https://github.com/UNAM-FI-EDAII-2026-1/eda-2-juxdeveloper/pull/27"
+                  href="https://github.com/juxdeveloper/algoritmos"
                   target="_blank"
                   rel="noreferrer"
-                  className="font-bold underline text-[#1B4965] hover:text-[#D9381E]"
+                  className="inline-flex items-center gap-2.5 px-4 py-2 bg-[#111111] text-[#F4F1EA] border-2 border-[#111111] shadow-brutal hover:bg-[#FAF8F5] hover:text-[#111111] transition-colors"
                 >
-                  PR #27 (rama simulacion)
+                  <GitHubLogoIcon className="w-6 h-6 shrink-0" />
+                  <div className="leading-none text-left">
+                    <div className="font-mono text-[9px] uppercase tracking-widest opacity-80">
+                      Get it on
+                    </div>
+                    <div className="font-display text-sm font-bold tracking-tight">
+                      GitHub
+                    </div>
+                  </div>
                 </a>
               </div>
             </div>

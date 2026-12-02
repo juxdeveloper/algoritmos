@@ -1,68 +1,72 @@
 import React, { useState } from 'react';
-import { Code2, Copy, Check } from 'lucide-react';
 import { PARALLEL_ALGORITHMS } from '../algorithms';
+import { CopyIcon } from './SwissIcons';
 
 export default function CodeViewer({ selectedAlgo, activeLine }) {
   const algo = PARALLEL_ALGORITHMS[selectedAlgo] || PARALLEL_ALGORITHMS.mergesort;
-  const codeLines = algo.code || [];
+  const codeLines = algo?.code || [];
   const [copied, setCopied] = useState(false);
 
   const handleCopy = () => {
-    navigator.clipboard.writeText(codeLines.join('\n'));
+    if (navigator.clipboard) {
+      navigator.clipboard.writeText(codeLines.join('\n'));
+    }
     setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setTimeout(() => setCopied(false), 1500);
   };
 
   return (
-    <div className="code-viewer-container">
-      <div className="code-viewer-header">
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <Code2 size={14} color="var(--accent-cyan)" />
-          <span>{algo.id}_paralelo.py</span>
+    <div className="border-2 border-[#111111] bg-[#FAF8F5] text-[#111111] rounded-none overflow-hidden">
+      {/* Top bar */}
+      <div className="flex items-center justify-between gap-2 px-3 py-2 bg-[#EFECE6] border-b-2 border-[#111111]">
+        <div className="flex items-center gap-2 min-w-0">
+          <span className="font-mono text-xs font-bold text-[#111111] truncate">
+            {algo.id}_paralelo.py
+          </span>
           {activeLine && (
-            <span
-              style={{
-                fontSize: '0.68rem',
-                padding: '1px 6px',
-                borderRadius: '4px',
-                background: 'rgba(56, 189, 248, 0.2)',
-                color: 'var(--accent-cyan)'
-              }}
-            >
+            <span className="shrink-0 px-1.5 py-0.5 bg-[#D9381E] text-[#FAF8F5] border border-[#111111] font-mono text-[10px] font-bold uppercase leading-none">
               Línea {activeLine}
             </span>
           )}
         </div>
+
         <button
+          type="button"
           onClick={handleCopy}
-          style={{
-            background: 'transparent',
-            border: 'none',
-            color: copied ? 'var(--accent-success)' : 'var(--text-muted)',
-            cursor: 'pointer',
-            display: 'flex',
-            alignItems: 'center',
-            gap: '0.35rem',
-            fontSize: '0.72rem'
-          }}
           title="Copiar código fuente"
+          className={[
+            'shrink-0 inline-flex items-center gap-1.5 px-2 py-1 border border-[#111111] font-mono text-[11px] font-bold rounded-none transition-colors',
+            copied
+              ? 'bg-[#2A6F4E] text-[#FAF8F5]'
+              : 'bg-[#FAF8F5] text-[#111111] hover:bg-[#111111] hover:text-[#F4F1EA]',
+          ].join(' ')}
         >
-          {copied ? <Check size={13} /> : <Copy size={13} />}
+          <CopyIcon className="w-3.5 h-3.5" />
           <span>{copied ? 'Copiado' : 'Copiar'}</span>
         </button>
       </div>
 
-      <div className="code-lines">
+      {/* Code lines */}
+      <div className="py-2 font-mono text-xs leading-relaxed overflow-x-auto">
         {codeLines.map((line, idx) => {
           const lineNum = idx + 1;
           const isActive = activeLine === lineNum;
+          const isComment = line.trim().startsWith('#');
+
           return (
             <div
               key={idx}
-              className={`code-line ${isActive ? 'active' : ''}`}
+              className={[
+                'flex items-baseline px-3 py-0.5 whitespace-pre',
+                isActive
+                  ? 'bg-[#FBF1DC] border-l-4 border-[#D9381E] pl-2 font-semibold text-[#111111]'
+                  : 'border-l-4 border-transparent text-[#111111]',
+              ].join(' ')}
             >
-              <span className="line-no">{lineNum}</span>
-              <span style={{ color: line.trim().startsWith('#') ? '#64748b' : undefined }}>
+              <span className="w-7 shrink-0 select-none text-right pr-3 text-[#57554F]">
+                {lineNum}
+              </span>
+              <span className={isComment ? 'text-[#57554F]' : undefined}>
                 {line}
               </span>
             </div>

@@ -1,8 +1,36 @@
 import React, { useState, useEffect, useRef } from 'react';
 import confetti from 'canvas-confetti';
-import { Play, Pause, RotateCcw, Shuffle, Trophy, Cpu, Zap, Award, Layers } from 'lucide-react';
 import { PARALLEL_ALGORITHMS } from '../algorithms';
-import { WORKER_COLORS } from './Controls';
+import { getWorkerColor, SWISS_INKS } from '../constants/theme';
+import { PlayIcon, PauseIcon, ResetIcon } from './SwissIcons';
+import SettingsPopover from './SettingsPopover';
+
+const ALGO_ORDER = ['mergesort', 'quicksort', 'bucket', 'radix', 'samplesort', 'bitonic'];
+
+const SHORT_NAMES = {
+  mergesort: 'MergeSort',
+  quicksort: 'QuickSort',
+  bucket: 'Bucket Sort',
+  radix: 'Radix Sort',
+  samplesort: 'Sample Sort',
+  bitonic: 'Bitonic Sort',
+};
+
+const SWISS_CONFETTI_COLORS = ['#D9381E', '#D99B26', '#1B4965', '#2A6F4E', '#111111'];
+
+function getRankBadgeStyle(rank) {
+  if (rank === 1) return { backgroundColor: SWISS_INKS.vermilion, color: SWISS_INKS.sheet };
+  if (rank === 2) return { backgroundColor: SWISS_INKS.ochre, color: SWISS_INKS.ink };
+  if (rank === 3) return { backgroundColor: SWISS_INKS.cobalt, color: SWISS_INKS.sheet };
+  return { backgroundColor: SWISS_INKS.forest, color: SWISS_INKS.sheet };
+}
+
+function getGridClasses(count) {
+  if (count <= 2) return 'grid-cols-1 lg:grid-cols-2 lg:h-full';
+  if (count === 3) return 'grid-cols-1 md:grid-cols-3 lg:h-full';
+  if (count === 4) return 'grid-cols-1 md:grid-cols-2 lg:grid-rows-2 lg:h-full';
+  return 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 lg:grid-rows-2 lg:h-full';
+}
 
 export default function RaceArena() {
   const [arraySize, setArraySize] = useState(16);
@@ -10,20 +38,14 @@ export default function RaceArena() {
   const [distribution, setDistribution] = useState('random');
   const [speed, setSpeed] = useState(1.5);
 
-  const [selectedAlgos, setSelectedAlgos] = useState([
-    'mergesort',
-    'quicksort',
-    'bucket',
-    'radix',
-    'samplesort',
-    'bitonic'
-  ]);
+  const [selectedAlgos, setSelectedAlgos] = useState(ALGO_ORDER);
 
   const [initialData, setInitialData] = useState([]);
   const [raceStates, setRaceStates] = useState({});
   const [isPlaying, setIsPlaying] = useState(false);
   const [raceRankings, setRaceRankings] = useState([]);
   const timerRef = useRef(null);
+  const confettiFiredRef = useRef(false);
 
   // Generate initial dataset based on distribution
   const generateData = (size, dist) => {
@@ -47,7 +69,7 @@ export default function RaceArena() {
     return arr;
   };
 
-  // Initialize or reset race
+  // Initialize or reset race on the same dataset
   const initializeRace = (data) => {
     const dataToUse = data || initialData;
     const states = {};
@@ -62,11 +84,12 @@ export default function RaceArena() {
           currentStep: steps[0],
           isFinished: false,
           finishRank: null,
-          totalSteps: steps.length
+          totalSteps: steps.length,
         };
       }
     });
 
+    confettiFiredRef.current = false;
     setRaceStates(states);
     setRaceRankings([]);
   };
@@ -79,14 +102,21 @@ export default function RaceArena() {
     initializeRace(newData);
   };
 
-  // Change parameters
+  // Reset indices to 0 on the same dataset
+  const handleReset = () => {
+    setIsPlaying(false);
+    initializeRace();
+  };
+
+  // Re-initialize when parameters change
   useEffect(() => {
+    setIsPlaying(false);
     const data = generateData(arraySize, distribution);
     setInitialData(data);
     initializeRace(data);
   }, [arraySize, distribution, numWorkers, selectedAlgos]);
 
-  // Race tick animation loop
+  // Synchronized tick loop
   useEffect(() => {
     if (!isPlaying) {
       if (timerRef.current) clearInterval(timerRef.current);
@@ -110,7 +140,7 @@ export default function RaceArena() {
               next[algoId] = {
                 ...racer,
                 currentIndex: nextIdx,
-                currentStep: racer.steps[nextIdx]
+                currentStep: racer.steps[nextIdx],
               };
             } else {
               finishedThisTick.push(algoId);
@@ -127,15 +157,17 @@ export default function RaceArena() {
                 next[id] = {
                   ...next[id],
                   isFinished: true,
-                  finishRank: newRank.length
+                  finishRank: newRank.length,
                 };
               }
             });
-            if (newRank.length === 1) {
+            if (newRank.length >= 1 && !confettiFiredRef.current) {
+              confettiFiredRef.current = true;
               confetti({
                 particleCount: 80,
                 spread: 70,
-                origin: { y: 0.6 }
+                origin: { y: 0.6 },
+                colors: SWISS_CONFETTI_COLORS,
               });
             }
             return newRank;
@@ -161,321 +193,204 @@ export default function RaceArena() {
         setSelectedAlgos(selectedAlgos.filter((id) => id !== algoId));
       }
     } else {
-      setSelectedAlgos([...selectedAlgos, algoId]);
+      setSelectedAlgos(ALGO_ORDER.filter((id) => id === algoId || selectedAlgos.includes(id)));
     }
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-      {/* Race Top Controls */}
-      <section className="control-deck">
-        <div className="controls-row-top" style={{ alignItems: 'center' }}>
-          <div>
-            <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '4px', fontWeight: 600 }}>
-              ALGORITMOS EN PISTA
-            </label>
-            <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
-              {Object.values(PARALLEL_ALGORITHMS).map((algo) => {
-                const active = selectedAlgos.includes(algo.id);
-                return (
-                  <button
-                    key={algo.id}
-                    onClick={() => toggleAlgoSelection(algo.id)}
-                    style={{
-                      background: active ? 'rgba(56, 189, 248, 0.15)' : 'var(--bg-surface-elevated)',
-                      border: `1px solid ${active ? 'var(--accent-cyan)' : 'var(--border-subtle)'}`,
-                      color: active ? '#fff' : 'var(--text-muted)',
-                      padding: '0.25rem 0.55rem',
-                      borderRadius: 'var(--radius-sm)',
-                      fontSize: '0.72rem',
-                      fontFamily: 'var(--font-mono)',
-                      cursor: 'pointer',
-                      fontWeight: active ? 700 : 500,
-                      transition: 'all 0.2s ease'
-                    }}
-                  >
-                    {algo.name}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div>
-            <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '4px', fontWeight: 600 }}>
-              TAMAÑO (N)
-            </label>
-            <select
-              className="custom-select"
-              value={arraySize}
-              onChange={(e) => setArraySize(Number(e.target.value))}
-            >
-              <option value={16}>N = 16 elementos</option>
-              <option value={32}>N = 32 elementos</option>
-              <option value={64}>N = 64 elementos</option>
-            </select>
-          </div>
-
-          <div>
-            <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '4px', fontWeight: 600 }}>
-              DISTRIBUCIÓN
-            </label>
-            <select
-              className="custom-select"
-              value={distribution}
-              onChange={(e) => setDistribution(e.target.value)}
-            >
-              <option value="random">Aleatorio Uniforme</option>
-              <option value="reversed">Inverso (Peor Caso)</option>
-              <option value="nearlySorted">Casi Ordenado (90%)</option>
-              <option value="duplicates">Muchos Duplicados</option>
-              <option value="alternating">Picos Alternantes</option>
-            </select>
-          </div>
-
-          <div>
-            <label style={{ display: 'block', fontSize: '0.72rem', color: 'var(--text-muted)', marginBottom: '4px', fontWeight: 600 }}>
-              NÚCLEOS (P)
-            </label>
-            <select
-              className="custom-select"
-              value={numWorkers}
-              onChange={(e) => setNumWorkers(Number(e.target.value))}
-            >
-              <option value={2}>2 Cores</option>
-              <option value={4}>4 Cores</option>
-              <option value={8}>8 Cores</option>
-            </select>
-          </div>
+    <div className="flex-1 min-h-0 flex flex-col overflow-hidden bg-[#F4F1EA]">
+      {/* Top Bar */}
+      <header className="shrink-0 bg-[#EFECE6] border-b-2 border-[#111111] px-3 py-2 flex flex-wrap items-center justify-between gap-2">
+        {/* Left: Multi-toggle algorithm chips */}
+        <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Algoritmos en pista">
+          {ALGO_ORDER.map((algoId) => {
+            const active = selectedAlgos.includes(algoId);
+            const isOnlyActive = active && selectedAlgos.length === 1;
+            return (
+              <button
+                key={algoId}
+                type="button"
+                onClick={() => toggleAlgoSelection(algoId)}
+                aria-pressed={active}
+                disabled={isOnlyActive}
+                className={[
+                  'rounded-none px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-tight transition-opacity',
+                  active
+                    ? 'bg-[#111111] text-[#F4F1EA] border-2 border-[#111111]'
+                    : 'bg-[#FAF8F5] text-[#111111] border-2 border-[#111111] opacity-60 hover:opacity-100',
+                  isOnlyActive ? 'cursor-not-allowed' : 'cursor-pointer',
+                ].join(' ')}
+              >
+                {SHORT_NAMES[algoId] || PARALLEL_ALGORITHMS[algoId]?.name}
+              </button>
+            );
+          })}
         </div>
 
-        <div className="controls-row-bottom">
-          <div className="playback-controls">
-            <button
-              className="btn-ctrl btn-primary"
-              onClick={() => setIsPlaying(!isPlaying)}
-            >
-              {isPlaying ? <Pause size={16} /> : <Play size={16} />}
-              {isPlaying ? 'Pausar Carrera' : 'Iniciar Carrera'}
-            </button>
+        {/* Right: Playback controls & Settings Popover */}
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setIsPlaying((prev) => !prev)}
+            className={[
+              'rounded-none inline-flex items-center gap-1.5 px-3 py-1.5 border-2 border-[#111111] font-mono text-xs font-bold uppercase transition-colors cursor-pointer',
+              isPlaying
+                ? 'bg-[#D9381E] text-[#FAF8F5]'
+                : 'bg-[#111111] text-[#F4F1EA] hover:bg-[#D9381E] hover:text-[#FAF8F5]',
+            ].join(' ')}
+          >
+            {isPlaying ? <PauseIcon className="w-3.5 h-3.5" /> : <PlayIcon className="w-3.5 h-3.5" />}
+            <span>{isPlaying ? 'Pausar' : 'Iniciar Carrera'}</span>
+          </button>
 
-            <button
-              className="btn-ctrl"
-              onClick={() => {
-                setIsPlaying(false);
-                initializeRace();
-              }}
-            >
-              <RotateCcw size={15} />
-              Reiniciar Pista
-            </button>
+          <button
+            type="button"
+            onClick={handleReset}
+            className="rounded-none inline-flex items-center gap-1.5 px-2.5 py-1.5 border-2 border-[#111111] bg-[#FAF8F5] text-[#111111] font-mono text-xs font-bold uppercase hover:bg-[#111111] hover:text-[#F4F1EA] transition-colors cursor-pointer"
+          >
+            <ResetIcon className="w-3.5 h-3.5" />
+            <span>Reiniciar</span>
+          </button>
 
-            <button className="btn-ctrl" onClick={handleShuffle}>
-              <Shuffle size={15} />
-              Nuevos Datos
-            </button>
-          </div>
-
-          <div className="slider-group">
-            <Zap size={16} color="var(--accent-cyan)" />
-            <span>Velocidad: {speed}x</span>
-            <input
-              type="range"
-              min="0.5"
-              max="4"
-              step="0.5"
-              value={speed}
-              onChange={(e) => setSpeed(Number(e.target.value))}
-              className="custom-slider"
-              style={{ width: '120px' }}
-            />
-          </div>
-
-          {raceRankings.length > 0 && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.4rem', fontSize: '0.8rem', color: '#fbbf24', fontWeight: 700 }}>
-              <Trophy size={16} />
-              Ganador: {PARALLEL_ALGORITHMS[raceRankings[0]]?.name} en {raceStates[raceRankings[0]]?.totalSteps} pasos
-            </div>
-          )}
+          <SettingsPopover
+            showWorkersInPopover={true}
+            arraySize={arraySize}
+            setArraySize={setArraySize}
+            suitableSizes={[8, 16, 32, 64]}
+            numWorkers={numWorkers}
+            setNumWorkers={setNumWorkers}
+            distribution={distribution}
+            setDistribution={setDistribution}
+            speed={speed}
+            setSpeed={setSpeed}
+            onShuffle={handleShuffle}
+          />
         </div>
-      </section>
+      </header>
 
-      {/* Racers Grid */}
-      <div className="race-grid">
-        {selectedAlgos.map((algoId) => {
-          const algo = PARALLEL_ALGORITHMS[algoId];
-          const racer = raceStates[algoId];
-          if (!algo || !racer) return null;
+      {/* Main Stage */}
+      <main className="flex-1 min-h-0 p-2.5 overflow-y-auto lg:overflow-hidden">
+        <div className={`grid gap-2.5 ${getGridClasses(selectedAlgos.length)}`}>
+          {selectedAlgos.map((algoId) => {
+            const algo = PARALLEL_ALGORITHMS[algoId];
+            const racer = raceStates[algoId];
+            if (!algo || !racer) return null;
 
-          const step = racer.currentStep || {};
-          const currentArray = step.array || initialData;
-          const maxVal = Math.max(...currentArray, 1);
-          const progressPct = Math.round((racer.currentIndex / (racer.totalSteps - 1 || 1)) * 100);
+            const step = racer.currentStep || {};
+            const currentArray = step.array || initialData;
+            const maxVal = Math.max(...currentArray, 1);
+            const totalSteps = racer.totalSteps || 1;
+            const progressPct = Math.round((racer.currentIndex / Math.max(1, totalSteps - 1)) * 100);
 
-          const comps = step.metrics?.totalComparisons || 0;
-          const swaps = step.metrics?.totalSwaps || 0;
-          const rank = raceRankings.indexOf(algoId) + 1;
+            const comps = step.metrics?.totalComparisons || 0;
+            const swaps = step.metrics?.totalSwaps || 0;
+            const work = comps + swaps;
+            const span = step.metrics?.parallelDepth ?? step.stepIndex ?? 0;
+            const rank = raceRankings.indexOf(algoId) + 1;
+            const isFinished = racer.isFinished || rank > 0;
 
-          return (
-            <div
-              key={algoId}
-              className="race-card"
-              style={{
-                borderColor: rank === 1 ? '#fbbf24' : rank === 2 ? '#94a3b8' : rank === 3 ? '#b45309' : 'var(--border-subtle)',
-                boxShadow: rank === 1 ? '0 0 20px rgba(251, 191, 36, 0.2)' : 'none'
-              }}
-            >
-              {/* Header */}
-              <div className="race-header">
-                <div>
-                  <h4 style={{ fontSize: '0.95rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-                    {rank === 1 && <span title="1er Lugar">🥇</span>}
-                    {rank === 2 && <span title="2do Lugar">🥈</span>}
-                    {rank === 3 && <span title="3er Lugar">🥉</span>}
-                    {algo.name}
-                  </h4>
-                  <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{algo.model}</span>
-                </div>
+            return (
+              <article
+                key={algoId}
+                className="rounded-none border-2 border-[#111111] bg-[#FAF8F5] flex flex-col min-h-[210px] lg:min-h-0 overflow-hidden"
+              >
+                {/* 1. Card Header */}
+                <div className="shrink-0 px-2.5 py-1.5 border-b-2 border-[#111111] bg-[#EFECE6] flex items-center justify-between gap-2">
+                  <div className="min-w-0 flex items-baseline gap-2">
+                    <h3 className="font-display text-xs font-bold uppercase truncate text-[#111111]">
+                      {SHORT_NAMES[algoId] || algo.name}
+                    </h3>
+                    <span className="font-mono text-[10px] text-[#57554F] truncate">
+                      {algo.model}
+                    </span>
+                  </div>
 
-                <div>
                   {rank > 0 ? (
                     <span
-                      className="badge"
-                      style={{
-                        background: rank === 1 ? 'rgba(251, 191, 36, 0.2)' : 'rgba(148, 163, 184, 0.2)',
-                        color: rank === 1 ? '#fbbf24' : '#cbd5e1',
-                        border: `1px solid ${rank === 1 ? '#fbbf24' : '#64748b'}`
-                      }}
+                      className="rounded-none shrink-0 px-1.5 py-0.5 border border-[#111111] font-mono text-[10px] font-bold uppercase"
+                      style={getRankBadgeStyle(rank)}
                     >
-                      <Award size={12} />
-                      #{rank} Meta
+                      #{rank}
                     </span>
                   ) : (
-                    <span className="badge" style={{ background: 'rgba(56, 189, 248, 0.1)', color: 'var(--accent-cyan)' }}>
-                      Paso {racer.currentIndex + 1}/{racer.totalSteps}
+                    <span className="shrink-0 font-mono text-xs font-bold text-[#111111]">
+                      {progressPct}%
                     </span>
                   )}
                 </div>
-              </div>
 
-              {/* Mini visualizer bars */}
-              <div className="race-bars-mini">
-                {currentArray.map((v, i) => {
-                  const height = Math.max(8, Math.round((v / maxVal) * 100));
-                  const isComparing = step.comparisonsInStep?.some(([a, b]) => a === i || b === i);
-                  const isSwapping = step.swapsInStep?.some(([a, b]) => a === i || b === i);
-
-                  let barColor = 'var(--accent-blue)';
-                  if (isSwapping) barColor = 'var(--accent-danger)';
-                  else if (isComparing) barColor = 'var(--accent-warning)';
-                  else if (rank > 0) barColor = 'var(--accent-success)';
-
-                  return (
+                {/* 2. Horizontal Progress / Timeline Race Track */}
+                <div className="shrink-0 px-2.5 pt-2 pb-1">
+                  <div className="h-2.5 w-full border border-[#111111] bg-[#EFECE6] relative overflow-hidden rounded-none">
                     <div
-                      key={i}
-                      style={{
-                        flex: 1,
-                        height: `${height}%`,
-                        backgroundColor: barColor,
-                        borderRadius: '2px 2px 0 0',
-                        transition: 'height 0.15s ease, background-color 0.15s ease'
-                      }}
+                      className={[
+                        'h-full transition-all duration-100 rounded-none',
+                        isFinished ? 'bg-[#2A6F4E]' : 'bg-[#111111]',
+                      ].join(' ')}
+                      style={{ width: `${progressPct}%` }}
                     />
-                  );
-                })}
-              </div>
-
-              {/* Progress Bar */}
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.68rem', color: 'var(--text-muted)', marginBottom: '3px' }}>
-                  <span>Progreso Paralelo</span>
-                  <span>{progressPct}%</span>
+                  </div>
                 </div>
-                <div style={{ height: '4px', background: 'var(--bg-surface-elevated)', borderRadius: '2px', overflow: 'hidden' }}>
-                  <div
-                    style={{
-                      width: `${progressPct}%`,
-                      height: '100%',
-                      background: rank > 0 ? 'var(--accent-success)' : 'var(--accent-cyan)',
-                      transition: 'width 0.15s ease'
-                    }}
-                  />
+
+                {/* 3. Compact Classic Vertical Sorting Bars */}
+                <div className="flex-1 min-h-[60px] px-2.5 py-1 flex items-end gap-[2px]">
+                  {currentArray.map((v, i) => {
+                    const heightPct = Math.max(8, Math.round((v / maxVal) * 100));
+                    const isSwapping = step.swapsInStep?.some(([a, b]) => a === i || b === i);
+                    const isComparing = step.comparisonsInStep?.some(([a, b]) => a === i || b === i);
+
+                    const owner = step.activeWorkers?.find((w) => w.indices?.includes(i));
+                    const workerIdx = owner
+                      ? owner.workerId
+                      : Math.floor((i * numWorkers) / Math.max(1, currentArray.length));
+
+                    let barColor = getWorkerColor(workerIdx);
+                    if (isFinished) {
+                      barColor = SWISS_INKS.forest;
+                    } else if (isSwapping) {
+                      barColor = SWISS_INKS.vermilion;
+                    } else if (isComparing) {
+                      barColor = SWISS_INKS.ochre;
+                    }
+
+                    return (
+                      <div
+                        key={i}
+                        className="flex-1 border border-[#111111] rounded-none"
+                        style={{
+                          height: `${heightPct}%`,
+                          backgroundColor: barColor,
+                        }}
+                      />
+                    );
+                  })}
                 </div>
-              </div>
 
-              {/* Live Mini Stats */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '0.5rem', background: 'var(--bg-surface-elevated)', padding: '0.5rem', borderRadius: 'var(--radius-sm)', fontSize: '0.72rem', fontFamily: 'var(--font-mono)' }}>
-                <div>
-                  <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.62rem' }}>TRABAJO (T₁)</span>
-                  <span style={{ color: 'var(--text-primary)', fontWeight: 700 }}>{comps + swaps} op</span>
-                </div>
-                <div>
-                  <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.62rem' }}>SPAN (T∞)</span>
-                  <span style={{ color: 'var(--p1-color)', fontWeight: 700 }}>{step.stepIndex || 0}</span>
-                </div>
-                <div>
-                  <span style={{ color: 'var(--text-muted)', display: 'block', fontSize: '0.62rem' }}>COMPARA</span>
-                  <span style={{ color: 'var(--accent-warning)', fontWeight: 700 }}>{comps}</span>
-                </div>
-              </div>
-
-              <div style={{ fontSize: '0.72rem', color: 'var(--text-muted)', minHeight: '32px', lineHeight: 1.35 }}>
-                {step.description || 'Ordenando concurrentemente...'}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      {/* Leaderboard Table */}
-      {raceRankings.length > 0 && (
-        <section className="visualizer-panel" style={{ padding: '1.25rem' }}>
-          <h3 style={{ fontSize: '0.95rem', fontWeight: 700, marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <Trophy size={18} color="#fbbf24" />
-            Tabla de Posiciones y Eficiencia Concurrente
-          </h3>
-          <div style={{ overflowX: 'auto' }}>
-            <table className="algo-specs-table" style={{ width: '100%' }}>
-              <thead>
-                <tr style={{ borderBottom: '1px solid var(--border-strong)', textAlign: 'left', color: 'var(--text-muted)', fontSize: '0.72rem' }}>
-                  <th style={{ padding: '0.5rem' }}>LUGAR</th>
-                  <th style={{ padding: '0.5rem' }}>ALGORITMO</th>
-                  <th style={{ padding: '0.5rem' }}>MODELO</th>
-                  <th style={{ padding: '0.5rem' }}>PASOS PARALELOS (SPAN)</th>
-                  <th style={{ padding: '0.5rem' }}>TRABAJO TOTAL (T₁)</th>
-                  <th style={{ padding: '0.5rem' }}>COMPARACIONES</th>
-                  <th style={{ padding: '0.5rem' }}>COMPLEJIDAD ASINTÓTICA</th>
-                </tr>
-              </thead>
-              <tbody>
-                {raceRankings.map((algoId, idx) => {
-                  const algo = PARALLEL_ALGORITHMS[algoId];
-                  const racer = raceStates[algoId];
-                  if (!algo || !racer) return null;
-
-                  const lastStep = racer.steps[racer.steps.length - 1];
-                  const comps = lastStep?.metrics?.totalComparisons || 0;
-                  const swaps = lastStep?.metrics?.totalSwaps || 0;
-
-                  return (
-                    <tr key={algoId} style={{ borderBottom: '1px solid var(--border-subtle)', fontSize: '0.8rem' }}>
-                      <td style={{ padding: '0.5rem', fontWeight: 800, color: idx === 0 ? '#fbbf24' : idx === 1 ? '#94a3b8' : idx === 2 ? '#b45309' : 'var(--text-muted)' }}>
-                        #{idx + 1}
-                      </td>
-                      <td style={{ padding: '0.5rem', fontWeight: 700, color: '#fff' }}>{algo.name}</td>
-                      <td style={{ padding: '0.5rem', color: 'var(--accent-cyan)' }}>{algo.model}</td>
-                      <td style={{ padding: '0.5rem', fontFamily: 'var(--font-mono)', fontWeight: 700, color: 'var(--p1-color)' }}>{racer.totalSteps} pasos</td>
-                      <td style={{ padding: '0.5rem', fontFamily: 'var(--font-mono)' }}>{comps + swaps} op</td>
-                      <td style={{ padding: '0.5rem', fontFamily: 'var(--font-mono)', color: 'var(--accent-warning)' }}>{comps}</td>
-                      <td style={{ padding: '0.5rem', fontFamily: 'var(--font-mono)', color: 'var(--text-secondary)' }}>{algo.span}</td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </section>
-      )}
+                {/* 4. Concise Inline Telemetry Footer */}
+                <footer className="shrink-0 border-t-2 border-[#111111] bg-[#F4F1EA] text-[10px] font-mono text-[#111111]">
+                  <div className="grid grid-cols-4 divide-x divide-[#111111]">
+                    <div className="px-2 py-1 truncate">
+                      Paso {racer.currentIndex + 1}/{totalSteps}
+                    </div>
+                    <div className="px-2 py-1 truncate">
+                      T₁ {work}
+                    </div>
+                    <div className="px-2 py-1 truncate">
+                      T∞ {span}
+                    </div>
+                    <div className="px-2 py-1 truncate">
+                      Comp {comps}
+                    </div>
+                  </div>
+                  <div className="px-2.5 py-1 border-t border-[#111111] bg-[#FAF8F5] text-[10px] text-[#57554F] truncate">
+                    {step.stageName || 'Listo para iniciar'}
+                  </div>
+                </footer>
+              </article>
+            );
+          })}
+        </div>
+      </main>
     </div>
   );
 }

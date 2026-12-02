@@ -1,24 +1,23 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Header from './components/Header';
 import Controls from './components/Controls';
+import MergeSortTree from './components/MergeSortTree';
+import BucketSortBins from './components/BucketSortBins';
 import BarVisualizer from './components/BarVisualizer';
-import BitonicVisualizer from './components/BitonicVisualizer';
-import NetworkVisualizer from './components/NetworkVisualizer';
-import GanttVisualizer from './components/GanttVisualizer';
-import StructureVisualizer from './components/StructureVisualizer';
-import MetricsPanel from './components/MetricsPanel';
+import MetricsPanel, { AlgoTheoryDrawerContent } from './components/MetricsPanel';
 import CodeViewer from './components/CodeViewer';
+import SlideDrawer from './components/SlideDrawer';
 import RaceArena from './components/RaceArena';
 import AmdahlLab from './components/AmdahlLab';
 import TheoryModal from './components/TheoryModal';
 import { PARALLEL_ALGORITHMS } from './algorithms';
-import { BarChart3, Clock, Share2, Network, Grid, Terminal, ArrowUpDown } from 'lucide-react';
+import { getWorkerColor, getWorkerTextColor } from './constants/theme';
 
 const CLASSIC_EXAMPLES = {
   bitonic: { data: [27, 32, 18, 24, 22, 4, 43, 30], size: 8, workers: null },
   quicksort: { data: [8, 3, 1, 7, 5, 2, 9], size: 7, workers: 2 },
   radix: { data: [42, 15, 82, 31, 95, 21, 65, 12], size: 8, workers: 2 },
-  samplesort: { data: [7, 1, 5, 3, 8, 2, 6, 4], size: 8, workers: 2 }
+  samplesort: { data: [7, 1, 5, 3, 8, 2, 6, 4], size: 8, workers: 2 },
 };
 
 export default function App() {
@@ -32,8 +31,9 @@ export default function App() {
   const [speed, setSpeed] = useState(1.5);
   const [isPlaying, setIsPlaying] = useState(false);
 
-  // Subtab inside simulator visualizer panel
-  const [visualizerSubtab, setVisualizerSubtab] = useState('bars'); // 'bitonic' | 'bars' | 'gantt' | 'network' | 'structure'
+  // Progressive disclosure drawers
+  const [codeDrawerOpen, setCodeDrawerOpen] = useState(false);
+  const [theoryDrawerOpen, setTheoryDrawerOpen] = useState(false);
 
   // Generated animation steps
   const [steps, setSteps] = useState([]);
@@ -70,7 +70,6 @@ export default function App() {
     const algoDef = PARALLEL_ALGORITHMS[selectedAlgo] || PARALLEL_ALGORITHMS.mergesort;
     const pending = pendingCustomRunRef.current;
 
-    // Check size validity for algorithm (allow pending/custom classic preset sizes)
     let validSize = arraySize;
     const isPendingSize = !customData && pending && pending.size === arraySize;
     const isCustomSize = customData && customData.length === arraySize;
@@ -106,36 +105,16 @@ export default function App() {
     }
   }, [selectedAlgo, arraySize, numWorkers, distribution, generateInitialData]);
 
-  // Handle algorithm switch: reset visualizer subtab if previous tab not supported
+  // Handle algorithm switch
   const handleSelectAlgo = (newAlgoId) => {
     pendingCustomRunRef.current = null;
     setSelectedAlgo(newAlgoId);
     const newAlgoDef = PARALLEL_ALGORITHMS[newAlgoId];
-    if (newAlgoDef?.hasBitonicView) {
-      setArraySize(newAlgoDef.defaultSize || 8);
-      setVisualizerSubtab('bitonic');
-      return;
-    }
-
-    if (newAlgoDef?.hasGuidedView) {
-      setArraySize(newAlgoDef.defaultSize || 8);
-      setVisualizerSubtab('structure');
-      return;
-    }
-
     if (newAlgoDef && !newAlgoDef.suitableSizes.includes(arraySize)) {
-      setArraySize(newAlgoDef.defaultSize);
-    }
-    // If current subtab was bitonic or network and new algo doesn't have it, fallback to bars
-    if (
-      visualizerSubtab === 'bitonic' ||
-      (visualizerSubtab === 'network' && !newAlgoDef?.hasNetworkView)
-    ) {
-      setVisualizerSubtab('bars');
+      setArraySize(newAlgoDef.defaultSize || 16);
     }
   };
 
-  // Initial load & parameter reactions
   useEffect(() => {
     regenerateSteps();
   }, [selectedAlgo, arraySize, numWorkers, distribution]);
@@ -180,11 +159,6 @@ export default function App() {
     setCurrentStepIndex(0);
   };
 
-  const handleSelectStep = (idx) => {
-    setIsPlaying(false);
-    setCurrentStepIndex(Math.max(0, Math.min(steps.length - 1, idx)));
-  };
-
   const handleShuffle = () => {
     pendingCustomRunRef.current = null;
     setIsPlaying(false);
@@ -207,9 +181,10 @@ export default function App() {
     }
   };
 
-  // Keyboard navigation shortcuts
+  // Keyboard navigation shortcuts (active on simulator tab)
   useEffect(() => {
     const handleKeyDown = (e) => {
+      if (activeTab !== 'simulator') return;
       if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
 
       if (e.code === 'Space') {
@@ -229,28 +204,21 @@ export default function App() {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [steps.length]);
+  }, [activeTab, steps.length]);
 
   const currentStep = steps[currentStepIndex] || null;
   const currentAlgoDef = PARALLEL_ALGORITHMS[selectedAlgo] || PARALLEL_ALGORITHMS.mergesort;
-
-  const hasStructure =
-    currentAlgoDef.hasGuidedView ||
-    currentAlgoDef.hasMeshView ||
-    currentAlgoDef.hasSampleView ||
-    currentAlgoDef.hasRadixView ||
-    currentAlgoDef.hasBucketView ||
-    currentAlgoDef.hasTreeView;
+  const hasClassicPreset = Boolean(CLASSIC_EXAMPLES[selectedAlgo]);
 
   return (
-    <div className="app-container">
-      {/* Top Navigation Bar */}
+    <div className="min-h-screen overflow-y-auto lg:h-screen lg:overflow-hidden flex flex-col bg-[#F4F1EA] text-[#111111]">
+      {/* Top Structural Navigation Bar */}
       <Header activeTab={activeTab} setActiveTab={setActiveTab} />
 
-      {/* Main Tab Content */}
+      {/* TAB 01 — SIMULADOR PRINCIPAL */}
       {activeTab === 'simulator' && (
-        <>
-          {/* Controls Deck */}
+        <main className="flex-1 min-h-0 flex flex-col overflow-hidden">
+          {/* Decluttered Control Strip */}
           <Controls
             selectedAlgo={selectedAlgo}
             setSelectedAlgo={handleSelectAlgo}
@@ -270,178 +238,137 @@ export default function App() {
             onShuffle={handleShuffle}
             speed={speed}
             setSpeed={setSpeed}
+            onOpenCodeDrawer={() => setCodeDrawerOpen(true)}
+            onOpenTheoryDrawer={() => setTheoryDrawerOpen(true)}
+            onLoadClassicExample={
+              hasClassicPreset ? () => handleLoadClassicExample(selectedAlgo) : null
+            }
           />
 
-          {/* Simulator Grid (Visualizer + Specs/Code) */}
-          <div className="visualizer-main-grid">
-            {/* Left Column: Visualizer + Synchronized Code */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
-              <div className="visualizer-panel">
-                {/* Visualizer Panel Header with Subtabs */}
-                <div className="panel-header">
-                  <h2>
-                    <BarChart3 size={17} color="var(--accent-cyan)" />
-                    {currentAlgoDef.name} — {currentAlgoDef.subtitle}
+          {/* Main Workspace: ~75% Stage + Compact Telemetry Column */}
+          <div className="flex-1 min-h-0 flex flex-col lg:flex-row overflow-y-auto lg:overflow-hidden">
+            {/* Primary Visualizer Stage */}
+            <section className="flex-1 min-w-0 min-h-[420px] lg:min-h-0 flex flex-col bg-[#FAF8F5] border-b-2 lg:border-b-0 lg:border-r-2 border-[#111111] overflow-hidden">
+              {/* Stage Sub-Header */}
+              <div className="shrink-0 px-3 py-2 bg-[#FAF8F5] border-b-2 border-[#111111] flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <h2 className="font-display text-xs sm:text-sm font-bold uppercase tracking-tight truncate">
+                    {currentAlgoDef.name}
                   </h2>
-
-                  <div className="view-subtabs">
-                    {currentAlgoDef.hasBitonicView && (
-                      <button
-                        className={`subtab-btn ${visualizerSubtab === 'bitonic' ? 'active' : ''}`}
-                        onClick={() => setVisualizerSubtab('bitonic')}
-                      >
-                        <ArrowUpDown size={13} style={{ display: 'inline', marginRight: '4px' }} />
-                        Mapa Bitónico
-                      </button>
-                    )}
-
-                    {hasStructure && currentAlgoDef.hasGuidedView && (
-                      <button
-                        className={`subtab-btn ${visualizerSubtab === 'structure' ? 'active' : ''}`}
-                        onClick={() => setVisualizerSubtab('structure')}
-                      >
-                        <Grid size={13} style={{ display: 'inline', marginRight: '4px' }} />
-                        Vista Guiada
-                      </button>
-                    )}
-
-                    <button
-                      className={`subtab-btn ${visualizerSubtab === 'bars' ? 'active' : ''}`}
-                      onClick={() => setVisualizerSubtab('bars')}
-                    >
-                      <BarChart3 size={13} style={{ display: 'inline', marginRight: '4px' }} />
-                      Barras Paralelas
-                    </button>
-
-                    <button
-                      className={`subtab-btn ${visualizerSubtab === 'gantt' ? 'active' : ''}`}
-                      onClick={() => setVisualizerSubtab('gantt')}
-                    >
-                      <Clock size={13} style={{ display: 'inline', marginRight: '4px' }} />
-                      Gantt de Núcleos
-                    </button>
-
-                    {currentAlgoDef.hasNetworkView && (
-                      <button
-                        className={`subtab-btn ${visualizerSubtab === 'network' ? 'active' : ''}`}
-                        onClick={() => setVisualizerSubtab('network')}
-                      >
-                        <Network size={13} style={{ display: 'inline', marginRight: '4px' }} />
-                        Red Alambrada
-                      </button>
-                    )}
-
-                    {hasStructure && !currentAlgoDef.hasGuidedView && (
-                      <button
-                        className={`subtab-btn ${visualizerSubtab === 'structure' ? 'active' : ''}`}
-                        onClick={() => setVisualizerSubtab('structure')}
-                      >
-                        <Grid size={13} style={{ display: 'inline', marginRight: '4px' }} />
-                        Estructura Concurrente
-                      </button>
-                    )}
-                  </div>
+                  <span className="hidden sm:inline font-mono text-[11px] text-[#57554F] truncate">
+                    / {currentAlgoDef.subtitle}
+                  </span>
                 </div>
 
-                {/* Subtab View Content */}
-                {visualizerSubtab === 'bitonic' && currentAlgoDef.hasBitonicView && (
-                  <BitonicVisualizer
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {currentStep?.barriers && (
+                    <span className="px-1.5 py-0.5 bg-[#D9381E] text-[#FAF8F5] font-mono text-[10px] font-bold uppercase">
+                      Barrera Sync
+                    </span>
+                  )}
+                  <div className="flex items-center gap-1">
+                    {Array.from({ length: numWorkers }, (_, w) => (
+                      <span
+                        key={w}
+                        className="px-1.5 py-0.5 font-mono text-[10px] font-bold border border-[#111111]"
+                        style={{
+                          backgroundColor: getWorkerColor(w),
+                          color: getWorkerTextColor(w),
+                        }}
+                      >
+                        P{w}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {/* Single Best Algorithm Visualizer */}
+              <div className="flex-1 min-h-0 p-3 swiss-grid-bg overflow-hidden flex flex-col">
+                {selectedAlgo === 'mergesort' && (
+                  <MergeSortTree
                     step={currentStep}
-                    numWorkers={numWorkers}
-                    arraySize={arraySize}
+                    steps={steps}
                     currentStepIndex={currentStepIndex}
-                    totalSteps={steps.length}
-                    onStepForward={handleStepForward}
-                    onLoadClassicExample={() => handleLoadClassicExample('bitonic')}
+                    numWorkers={numWorkers}
                   />
                 )}
 
-                {visualizerSubtab === 'bars' && (
-                  <BarVisualizer step={currentStep} numWorkers={numWorkers} />
+                {selectedAlgo === 'bucket' && (
+                  <BucketSortBins
+                    step={currentStep}
+                    steps={steps}
+                    currentStepIndex={currentStepIndex}
+                    numWorkers={numWorkers}
+                  />
                 )}
 
-                {visualizerSubtab === 'gantt' && (
-                  <GanttVisualizer step={currentStep} numWorkers={numWorkers} />
-                )}
-
-                {visualizerSubtab === 'network' && (
-                  <NetworkVisualizer step={currentStep} n={arraySize} numWorkers={numWorkers} />
-                )}
-
-                {visualizerSubtab === 'structure' && (
-                  <StructureVisualizer
-                    algoId={selectedAlgo}
+                {selectedAlgo !== 'mergesort' && selectedAlgo !== 'bucket' && (
+                  <BarVisualizer
                     step={currentStep}
                     numWorkers={numWorkers}
-                    arraySize={arraySize}
-                    currentStepIndex={currentStepIndex}
-                    totalSteps={steps.length}
-                    steps={steps}
-                    onSelectStep={handleSelectStep}
-                    onLoadClassicExample={() => handleLoadClassicExample(selectedAlgo)}
+                    algoId={selectedAlgo}
                   />
                 )}
               </div>
 
-              {/* Synchronized Code Viewer */}
-              <CodeViewer
-                selectedAlgo={selectedAlgo}
-                activeLine={currentStep?.highlightCodeLine}
-              />
-            </div>
+              {/* 1-Line Live Step Log */}
+              <div className="shrink-0 px-3 py-2 bg-[#EFECE6] border-t-2 border-[#111111] flex items-center gap-2.5 text-xs min-w-0">
+                <span className="shrink-0 px-1.5 py-0.5 bg-[#111111] text-[#F4F1EA] font-mono text-[10px] font-bold uppercase">
+                  {currentStep?.stageName || 'Listo'}
+                </span>
+                <p
+                  className="font-sans text-xs text-[#111111] truncate flex-1"
+                  title={currentStep?.description || ''}
+                >
+                  {currentStep?.description || 'Presione Iniciar o use [←/→] para avanzar paso a paso.'}
+                </p>
+              </div>
+            </section>
 
-            {/* Right Column: Execution Metrics & Complexity Specs */}
+            {/* Right Compact Telemetry Rail */}
             <MetricsPanel
               selectedAlgo={selectedAlgo}
               step={currentStep}
               numWorkers={numWorkers}
               arraySize={arraySize}
+              onOpenCodeDrawer={() => setCodeDrawerOpen(true)}
+              onOpenTheoryDrawer={() => setTheoryDrawerOpen(true)}
             />
           </div>
-        </>
+
+          {/* Progressive Disclosure Drawers */}
+          <SlideDrawer
+            open={codeDrawerOpen}
+            onClose={() => setCodeDrawerOpen(false)}
+            title={`Código Python · ${currentAlgoDef.name}`}
+            subtitle={`Implementación paralela sincronizada · Línea activa ${currentStep?.highlightCodeLine || 1}`}
+          >
+            <CodeViewer
+              selectedAlgo={selectedAlgo}
+              activeLine={currentStep?.highlightCodeLine}
+            />
+          </SlideDrawer>
+
+          <SlideDrawer
+            open={theoryDrawerOpen}
+            onClose={() => setTheoryDrawerOpen(false)}
+            title={`Ficha Teórica · ${currentAlgoDef.name}`}
+            subtitle="Análisis Brent / PRAM y principios de arquitectura"
+          >
+            <AlgoTheoryDrawerContent selectedAlgo={selectedAlgo} />
+          </SlideDrawer>
+        </main>
       )}
 
-      {/* Race Arena Tab */}
+      {/* TAB 02 — ARENA DE CARRERAS */}
       {activeTab === 'race' && <RaceArena />}
 
-      {/* Amdahl's Law & GIL Tab */}
+      {/* TAB 03 — LEY DE AMDAHL & GIL */}
       {activeTab === 'amdahl' && <AmdahlLab />}
 
-      {/* Theoretical Matrix Tab */}
+      {/* TAB 04 — MATRIZ TEÓRICA */}
       {activeTab === 'theory' && <TheoryModal />}
-
-      {/* Footer */}
-      <footer
-        style={{
-          borderTop: '1px solid var(--border-subtle)',
-          paddingTop: '1.5rem',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          flexWrap: 'wrap',
-          gap: '1rem',
-          fontSize: '0.75rem',
-          color: 'var(--text-muted)'
-        }}
-      >
-        <div>
-          <span>Estructuras de Datos y Algoritmos II · Facultad de Ingeniería UNAM</span>
-          <span style={{ margin: '0 0.5rem' }}>·</span>
-          <span>Equipo: Algoritmos de Ordenamiento Paralelos</span>
-        </div>
-
-        <div style={{ display: 'flex', gap: '1rem', alignItems: 'center' }}>
-          <span style={{ fontFamily: 'var(--font-mono)' }}>Atajos: [Espacio] Play/Pausa · [←/→] Paso · [R] Reset</span>
-          <a
-            href="https://github.com/UNAM-FI-EDAII-2026-1/eda-2-juxdeveloper/pull/27"
-            target="_blank"
-            rel="noreferrer"
-            style={{ color: 'var(--accent-cyan)', textDecoration: 'none', fontWeight: 600 }}
-          >
-            PR #27 (rama simulacion)
-          </a>
-        </div>
-      </footer>
     </div>
   );
 }

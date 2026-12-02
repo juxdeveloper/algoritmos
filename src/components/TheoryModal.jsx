@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { PARALLEL_ALGORITHMS } from '../algorithms';
 import SlideDrawer from './SlideDrawer';
 import { SigmaIcon } from './SwissIcons';
+import AlgorithmIcon from './AlgorithmIcon';
 
 const OPTIMAL_CASES = {
   mergesort: 'Streaming paralelo en BD externas y memoria compartida.',
@@ -191,11 +192,16 @@ export default function TheoryModal() {
                     className={`${rowBg} hover:bg-[#EFECE6] border-b border-[#111111] last:border-b-0 transition-colors`}
                   >
                     <td className="px-3 py-2.5 border-r border-[#111111]/20 align-middle">
-                      <div className="font-display text-xs font-bold text-[#111111] leading-tight">
-                        {algo.name}
-                      </div>
-                      <div className="font-mono text-[10px] text-[#111111]/65 leading-tight mt-0.5">
-                        {algo.subtitle}
+                      <div className="flex items-center gap-2.5">
+                        <AlgorithmIcon algoId={algo.id} className="w-5 h-5 shrink-0" />
+                        <div className="min-w-0">
+                          <div className="font-display text-xs font-bold text-[#111111] leading-tight">
+                            {algo.name}
+                          </div>
+                          <div className="font-mono text-[10px] text-[#111111]/65 leading-tight mt-0.5">
+                            {algo.subtitle}
+                          </div>
+                        </div>
                       </div>
                     </td>
                     <td className="px-3 py-2.5 border-r border-[#111111]/20 text-[11px] font-medium text-[#1B4965] align-middle">

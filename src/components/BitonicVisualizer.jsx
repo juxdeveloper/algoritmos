@@ -10,9 +10,10 @@ import {
   Check
 } from 'lucide-react';
 import { WORKER_COLORS } from './Controls';
+import '../styles/bitonic.css';
 
 function hexToRgba(hex, alpha) {
-  const clean = (hex || '#38bdf8').replace('#', '');
+  const clean = (hex || '#1B4965').replace('#', '');
   const num = parseInt(clean, 16);
   const r = (num >> 16) & 255;
   const g = (num >> 8) & 255;
@@ -501,9 +502,10 @@ export default function BitonicVisualizer({
                 const cellStyle = {};
                 if (isFocused) {
                   cellStyle.borderColor = workerColor;
-                  cellStyle.backgroundColor = hexToRgba(workerColor, 0.16);
-                  cellStyle.boxShadow = `0 0 0 2px ${hexToRgba(workerColor, 0.45)}, 0 6px 16px ${hexToRgba(workerColor, 0.22)}`;
-                  cellStyle.transform = 'scale(1.04)';
+                  cellStyle.backgroundColor = hexToRgba(workerColor, 0.14);
+                  cellStyle.outline = `2px solid ${workerColor}`;
+                  cellStyle.outlineOffset = '1px';
+                  cellStyle.transform = 'scale(1.03)';
                   cellStyle.zIndex = 5;
                 } else if (isDimmed) {
                   cellStyle.opacity = 0.38;
@@ -517,11 +519,11 @@ export default function BitonicVisualizer({
                 else if (phase === 'stage') cellClass += isAscBlock ? ' block-asc' : ' block-desc';
 
                 const pillStyle = isFocused
-                  ? { backgroundColor: workerColor, color: '#090d16' }
+                  ? { backgroundColor: workerColor, color: '#FAF8F5' }
                   : isSwappedHighlight
-                    ? { backgroundColor: '#34d399', color: '#090d16' }
+                    ? { backgroundColor: '#2A6F4E', color: '#FAF8F5' }
                     : {
-                        backgroundColor: hexToRgba(workerColor, 0.16),
+                        backgroundColor: hexToRgba(workerColor, 0.14),
                         color: workerColor
                       };
 
@@ -574,9 +576,9 @@ export default function BitonicVisualizer({
                     const strokeColor = isFocused
                       ? workerColor
                       : c.swapped
-                        ? '#34d399'
-                        : '#64748b';
-                    const strokeWidth = isFocused ? 3.8 : c.swapped ? 2.8 : 2;
+                        ? '#2A6F4E'
+                        : '#57554F';
+                    const strokeWidth = isFocused ? 3.5 : c.swapped ? 2.5 : 1.8;
                     const dashArray = !c.swapped && !isFocused ? '5,4' : undefined;
 
                     const pathD = `M ${x1} ${topY} Q ${midX} ${controlY}, ${x2} ${topY}`;
@@ -584,13 +586,13 @@ export default function BitonicVisualizer({
                     const pillFill = isFocused
                       ? workerColor
                       : c.swapped
-                        ? '#064e3b'
-                        : '#162036';
+                        ? '#2A6F4E'
+                        : '#FAF8F5';
                     const textFill = isFocused
-                      ? '#090d16'
+                      ? '#FAF8F5'
                       : c.swapped
-                        ? '#6ee7b7'
-                        : '#94a3b8';
+                        ? '#FAF8F5'
+                        : '#111111';
                     const pillLabel = c.swapped
                       ? n >= 64
                         ? `P${c.workerId}⇄`
@@ -638,7 +640,7 @@ export default function BitonicVisualizer({
                           y={labelY - pillH / 2}
                           width={pillW}
                           height={pillH}
-                          rx={pillH / 2}
+                          rx={0}
                           fill={pillFill}
                           stroke={strokeColor}
                           strokeWidth={1.6}
@@ -706,7 +708,7 @@ export default function BitonicVisualizer({
               if (isFocused) {
                 cardStyle.borderColor = workerColor;
                 cardStyle.backgroundColor = hexToRgba(workerColor, 0.14);
-                cardStyle.boxShadow = `0 0 0 1px ${hexToRgba(workerColor, 0.4)}`;
+                cardStyle.outline = `1.5px solid ${workerColor}`;
               } else if (isDimmed) {
                 cardStyle.opacity = 0.45;
               }

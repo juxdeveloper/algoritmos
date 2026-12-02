@@ -3,7 +3,11 @@ import Header from './components/Header';
 import Controls from './components/Controls';
 import MergeSortTree from './components/MergeSortTree';
 import BucketSortBins from './components/BucketSortBins';
-import BarVisualizer from './components/BarVisualizer';
+import QuickSortVisualizer from './components/QuickSortVisualizer';
+import RadixVisualizer from './components/RadixVisualizer';
+import SampleSortVisualizer from './components/SampleSortVisualizer';
+import BitonicVisualizer from './components/BitonicVisualizer';
+import AlgorithmIcon from './components/AlgorithmIcon';
 import MetricsPanel, { AlgoTheoryDrawerContent } from './components/MetricsPanel';
 import CodeViewer from './components/CodeViewer';
 import SlideDrawer from './components/SlideDrawer';
@@ -110,6 +114,10 @@ export default function App() {
     pendingCustomRunRef.current = null;
     setSelectedAlgo(newAlgoId);
     const newAlgoDef = PARALLEL_ALGORITHMS[newAlgoId];
+    if (newAlgoDef?.hasBitonicView || newAlgoDef?.hasGuidedView) {
+      setArraySize(newAlgoDef.defaultSize || 8);
+      return;
+    }
     if (newAlgoDef && !newAlgoDef.suitableSizes.includes(arraySize)) {
       setArraySize(newAlgoDef.defaultSize || 16);
     }
@@ -157,6 +165,11 @@ export default function App() {
   const handleReset = () => {
     setIsPlaying(false);
     setCurrentStepIndex(0);
+  };
+
+  const handleSelectStep = (idx) => {
+    setIsPlaying(false);
+    setCurrentStepIndex(Math.max(0, Math.min(steps.length - 1, idx)));
   };
 
   const handleShuffle = () => {
@@ -252,6 +265,7 @@ export default function App() {
               {/* Stage Sub-Header */}
               <div className="shrink-0 px-3 py-2 bg-[#FAF8F5] border-b-2 border-[#111111] flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2 min-w-0">
+                  <AlgorithmIcon algoId={selectedAlgo} className="w-5 h-5 shrink-0" />
                   <h2 className="font-display text-xs sm:text-sm font-bold uppercase tracking-tight truncate">
                     {currentAlgoDef.name}
                   </h2>
@@ -283,8 +297,8 @@ export default function App() {
                 </div>
               </div>
 
-              {/* Single Best Algorithm Visualizer */}
-              <div className="flex-1 min-h-0 p-3 swiss-grid-bg overflow-hidden flex flex-col">
+              {/* Dedicated Visualizer per Algorithm (No generic bar fallback) */}
+              <div className="flex-1 min-h-0 p-2.5 swiss-grid-bg overflow-hidden flex flex-col">
                 {selectedAlgo === 'mergesort' && (
                   <MergeSortTree
                     step={currentStep}
@@ -303,11 +317,54 @@ export default function App() {
                   />
                 )}
 
-                {selectedAlgo !== 'mergesort' && selectedAlgo !== 'bucket' && (
-                  <BarVisualizer
+                {selectedAlgo === 'quicksort' && (
+                  <QuickSortVisualizer
                     step={currentStep}
                     numWorkers={numWorkers}
-                    algoId={selectedAlgo}
+                    arraySize={arraySize}
+                    currentStepIndex={currentStepIndex}
+                    totalSteps={steps.length}
+                    steps={steps}
+                    onSelectStep={handleSelectStep}
+                    onLoadClassicExample={() => handleLoadClassicExample('quicksort')}
+                  />
+                )}
+
+                {selectedAlgo === 'radix' && (
+                  <RadixVisualizer
+                    step={currentStep}
+                    numWorkers={numWorkers}
+                    arraySize={arraySize}
+                    currentStepIndex={currentStepIndex}
+                    totalSteps={steps.length}
+                    steps={steps}
+                    onSelectStep={handleSelectStep}
+                    onLoadClassicExample={() => handleLoadClassicExample('radix')}
+                  />
+                )}
+
+                {selectedAlgo === 'samplesort' && (
+                  <SampleSortVisualizer
+                    step={currentStep}
+                    numWorkers={numWorkers}
+                    arraySize={arraySize}
+                    currentStepIndex={currentStepIndex}
+                    totalSteps={steps.length}
+                    steps={steps}
+                    onSelectStep={handleSelectStep}
+                    onLoadClassicExample={() => handleLoadClassicExample('samplesort')}
+                  />
+                )}
+
+                {selectedAlgo === 'bitonic' && (
+                  <BitonicVisualizer
+                    step={currentStep}
+                    numWorkers={numWorkers}
+                    arraySize={arraySize}
+                    currentStepIndex={currentStepIndex}
+                    totalSteps={steps.length}
+                    onStepForward={handleStepForward}
+                    onLoadClassicExample={() => handleLoadClassicExample('bitonic')}
                   />
                 )}
               </div>

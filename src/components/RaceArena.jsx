@@ -4,6 +4,7 @@ import { PARALLEL_ALGORITHMS } from '../algorithms';
 import { getWorkerColor, SWISS_INKS } from '../constants/theme';
 import { PlayIcon, PauseIcon, ResetIcon } from './SwissIcons';
 import SettingsPopover from './SettingsPopover';
+import AlgorithmIcon from './AlgorithmIcon';
 
 const ALGO_ORDER = ['mergesort', 'quicksort', 'bucket', 'radix', 'samplesort', 'bitonic'];
 
@@ -214,14 +215,15 @@ export default function RaceArena() {
                 aria-pressed={active}
                 disabled={isOnlyActive}
                 className={[
-                  'rounded-none px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-tight transition-opacity',
+                  'inline-flex items-center gap-1.5 rounded-none px-2.5 py-1 font-mono text-[11px] font-bold uppercase tracking-tight transition-opacity',
                   active
                     ? 'bg-[#111111] text-[#F4F1EA] border-2 border-[#111111]'
                     : 'bg-[#FAF8F5] text-[#111111] border-2 border-[#111111] opacity-60 hover:opacity-100',
                   isOnlyActive ? 'cursor-not-allowed' : 'cursor-pointer',
                 ].join(' ')}
               >
-                {SHORT_NAMES[algoId] || PARALLEL_ALGORITHMS[algoId]?.name}
+                <AlgorithmIcon algoId={algoId} className="w-3.5 h-3.5 shrink-0" inverted={active} />
+                <span>{SHORT_NAMES[algoId] || PARALLEL_ALGORITHMS[algoId]?.name}</span>
               </button>
             );
           })}
@@ -296,7 +298,8 @@ export default function RaceArena() {
               >
                 {/* 1. Card Header */}
                 <div className="shrink-0 px-2.5 py-1.5 border-b-2 border-[#111111] bg-[#EFECE6] flex items-center justify-between gap-2">
-                  <div className="min-w-0 flex items-baseline gap-2">
+                  <div className="min-w-0 flex items-center gap-1.5">
+                    <AlgorithmIcon algoId={algoId} className="w-4 h-4 shrink-0" />
                     <h3 className="font-display text-xs font-bold uppercase truncate text-[#111111]">
                       {SHORT_NAMES[algoId] || algo.name}
                     </h3>

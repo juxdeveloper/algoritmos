@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { PARALLEL_ALGORITHMS } from '../algorithms';
 import { WORKER_COLORS } from '../constants/theme';
 import SettingsPopover from './SettingsPopover';
+import AlgorithmIcon from './AlgorithmIcon';
 import {
   PlayIcon,
   PauseIcon,
@@ -41,23 +42,96 @@ export default function Controls({
     PARALLEL_ALGORITHMS[selectedAlgo] || PARALLEL_ALGORITHMS.mergesort;
   const safeTotal = Math.max(1, totalSteps || 1);
 
+  const [algoMenuOpen, setAlgoMenuOpen] = useState(false);
+  const algoMenuRef = useRef(null);
+
+  useEffect(() => {
+    if (!algoMenuOpen) return;
+    const handleClickOutside = (e) => {
+      if (algoMenuRef.current && !algoMenuRef.current.contains(e.target)) {
+        setAlgoMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setAlgoMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [algoMenuOpen]);
+
   return (
     <section className="shrink-0 bg-[#EFECE6] border-b-2 border-[#111111] px-3 py-2 flex flex-wrap items-center justify-between gap-2 text-[#111111]">
       {/* Left group */}
       <div className="flex flex-wrap items-center gap-2">
         {/* 1. Algorithm selector */}
-        <select
-          aria-label="Seleccionar algoritmo paralelo"
-          value={selectedAlgo}
-          onChange={(e) => setSelectedAlgo(e.target.value)}
-          className="border-2 border-[#111111] bg-[#FAF8F5] px-2.5 py-1.5 font-display text-xs font-bold uppercase text-[#111111] rounded-none focus:outline-none cursor-pointer"
-        >
-          {Object.values(PARALLEL_ALGORITHMS).map((algo) => (
-            <option key={algo.id} value={algo.id}>
-              {algo.name}
-            </option>
-          ))}
-        </select>
+        <div ref={algoMenuRef} className="relative">
+          <button
+            type="button"
+            aria-label="Seleccionar algoritmo paralelo"
+            aria-haspopup="listbox"
+            aria-expanded={algoMenuOpen}
+            onClick={() => setAlgoMenuOpen((prev) => !prev)}
+            className="inline-flex items-center gap-2 border-2 border-[#111111] bg-[#FAF8F5] px-2.5 py-1.5 font-display text-xs font-bold uppercase text-[#111111] rounded-none hover:bg-[#EFECE6] focus:outline-none cursor-pointer"
+          >
+            <AlgorithmIcon algoId={selectedAlgo} className="w-4 h-4 shrink-0" />
+            <span>{currentAlgoMeta.name}</span>
+            <svg
+              viewBox="0 0 12 12"
+              fill="none"
+              className={`w-3 h-3 shrink-0 transition-transform ${algoMenuOpen ? 'rotate-180' : ''}`}
+              aria-hidden="true"
+            >
+              <path d="M2 4L6 8L10 4" stroke="currentColor" strokeWidth="2" strokeLinecap="square" />
+            </svg>
+          </button>
+
+          {algoMenuOpen && (
+            <ul
+              role="listbox"
+              aria-label="Algoritmos paralelos"
+              className="absolute left-0 top-full mt-1 z-50 min-w-[240px] border-2 border-[#111111] bg-[#FAF8F5] shadow-brutal rounded-none"
+            >
+              {Object.values(PARALLEL_ALGORITHMS).map((algo, idx) => {
+                const isSelected = algo.id === selectedAlgo;
+                return (
+                  <li
+                    key={algo.id}
+                    className={idx > 0 ? 'border-t border-[#111111]/20' : ''}
+                  >
+                    <button
+                      type="button"
+                      role="option"
+                      aria-selected={isSelected}
+                      onClick={() => {
+                        setSelectedAlgo(algo.id);
+                        setAlgoMenuOpen(false);
+                      }}
+                      className={[
+                        'w-full flex items-center gap-2 px-2.5 py-2 text-left font-display text-xs font-bold uppercase rounded-none transition-colors cursor-pointer',
+                        isSelected
+                          ? 'bg-[#111111] text-[#F4F1EA]'
+                          : 'bg-[#FAF8F5] text-[#111111] hover:bg-[#EFECE6]',
+                      ].join(' ')}
+                    >
+                      <AlgorithmIcon
+                        algoId={algo.id}
+                        className="w-4 h-4 shrink-0"
+                        inverted={isSelected}
+                      />
+                      <span className="truncate">{algo.name}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </div>
 
         {/* 2. Core count P segmented control */}
         <div

@@ -1,0 +1,811 @@
+/* ==========================================================================
+   Bitonic Sort Guided Visualizer — Swiss Brutalist Academic
+   ========================================================================== */
+
+.bitonic-visualizer {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.7rem 0.9rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  background: #F4F1EA;
+  color: #111111;
+}
+
+.bitonic-header-card,
+.bitonic-stage-card,
+.bitonic-cores-card {
+  background: #FAF8F5;
+  border: 1.5px solid #111111;
+  border-radius: 0;
+  padding: 0.65rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+/* 1. Top Toolbar & Badges */
+.bitonic-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.bitonic-pills-left,
+.bitonic-actions-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.bitonic-stage-badge {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border: 1.5px solid #111111;
+}
+
+.bitonic-badge-stage {
+  background: #1B4965;
+  color: #FAF8F5;
+  border-color: #1B4965;
+}
+
+.bitonic-badge-initial {
+  background: #EFECE6;
+  color: #111111;
+  border-color: #111111;
+}
+
+.bitonic-badge-completed {
+  background: #2A6F4E;
+  color: #FAF8F5;
+  border-color: #2A6F4E;
+}
+
+.bitonic-rule-chip {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.2rem 0.5rem;
+  border-radius: 0;
+  background: #EFECE6;
+  color: #111111;
+  border: 1.5px solid #111111;
+}
+
+.bitonic-help-btn,
+.bitonic-toggle-orig-btn,
+.bitonic-classic-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.22rem 0.55rem;
+  border-radius: 0;
+  border: 1.5px solid #111111;
+  background: #FAF8F5;
+  color: #111111;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.bitonic-help-btn:hover,
+.bitonic-toggle-orig-btn:hover {
+  background: #111111;
+  color: #FAF8F5;
+}
+
+.bitonic-toggle-orig-btn.active {
+  background: #1B4965;
+  color: #FAF8F5;
+  border-color: #1B4965;
+}
+
+.bitonic-classic-btn {
+  background: #EFECE6;
+  color: #D9381E;
+  border-color: #D9381E;
+}
+
+.bitonic-classic-btn:hover {
+  background: #D9381E;
+  color: #FAF8F5;
+}
+
+/* Segmented Before / After Switch */
+.bitonic-segmented-switch {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 0;
+  border-radius: 0;
+  background: #EFECE6;
+  border: 1.5px solid #111111;
+}
+
+.bitonic-segmented-switch.disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.bitonic-seg-btn {
+  border: none;
+  border-right: 1px solid #111111;
+  background: transparent;
+  color: #57554F;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.22rem 0.55rem;
+  border-radius: 0;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.bitonic-seg-btn:last-child {
+  border-right: none;
+}
+
+.bitonic-seg-btn.active-before {
+  background: #D99B26;
+  color: #111111;
+}
+
+.bitonic-seg-btn.active-after {
+  background: #2A6F4E;
+  color: #FAF8F5;
+}
+
+/* Explanation Row */
+.bitonic-explanation-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-top: 0.35rem;
+  border-top: 1px solid #D8D4CC;
+}
+
+.bitonic-explanation-text {
+  font-size: 0.78rem;
+  color: #111111;
+  line-height: 1.4;
+  flex: 1;
+  min-width: 220px;
+  margin: 0;
+}
+
+.bitonic-dir-asc {
+  color: #2A6F4E;
+  font-weight: 800;
+}
+
+.bitonic-dir-desc {
+  color: #1B4965;
+  font-weight: 800;
+}
+
+.bitonic-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.65rem;
+  border-radius: 0;
+  border: 1.5px solid #111111;
+  background: #111111;
+  color: #FAF8F5;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.7rem;
+  font-weight: 800;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.bitonic-cta-btn:hover {
+  background: #D9381E;
+  border-color: #D9381E;
+}
+
+.bitonic-completed-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #2A6F4E;
+  background: #EFECE6;
+  border: 1.5px solid #2A6F4E;
+  border-radius: 0;
+  padding: 0.2rem 0.5rem;
+}
+
+/* 2. Stage Card & Aligned Array Track */
+.bitonic-array-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.bitonic-section-label {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #111111;
+}
+
+.bitonic-reset-focus-chip {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #FAF8F5;
+  background: #D9381E;
+  border: 1.5px solid #D9381E;
+  border-radius: 0;
+  padding: 0.16rem 0.5rem;
+  cursor: pointer;
+}
+
+.bitonic-state-badge {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.64rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.16rem 0.5rem;
+  border-radius: 0;
+  border: 1.5px solid #111111;
+}
+
+.bitonic-state-badge.state-initial {
+  background: #EFECE6;
+  color: #111111;
+}
+
+.bitonic-state-badge.state-before {
+  background: #D99B26;
+  color: #111111;
+  border-color: #111111;
+}
+
+.bitonic-state-badge.state-after {
+  background: #2A6F4E;
+  color: #FAF8F5;
+  border-color: #2A6F4E;
+}
+
+.bitonic-fit-wrapper {
+  width: 100%;
+}
+
+.bitonic-scroll-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  padding-bottom: 0.3rem;
+}
+
+.bitonic-aligned-track {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  user-select: none;
+}
+
+/* Original Reference Row */
+.bitonic-original-section {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-bottom: 0.45rem;
+  margin-bottom: 0.15rem;
+  border-bottom: 1.5px dashed #111111;
+}
+
+.bitonic-original-label {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.62rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #57554F;
+}
+
+.bitonic-grid {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+}
+
+.bitonic-orig-cell {
+  background: #EFECE6;
+  border: 1px solid #111111;
+  border-radius: 0;
+  padding: 0.22rem 0.12rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.bitonic-orig-val {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #111111;
+  line-height: 1.1;
+}
+
+.bitonic-orig-idx {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.58rem;
+  color: #57554F;
+  line-height: 1.1;
+  margin-top: 1px;
+}
+
+/* Block Brackets */
+.bitonic-brackets-grid {
+  margin-top: 0.05rem;
+}
+
+.bitonic-bracket {
+  border-top: 2px solid #111111;
+  border-left: 2px solid #111111;
+  border-right: 2px solid #111111;
+  border-radius: 0;
+  padding: 0.14rem 0.2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22rem;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.64rem;
+  font-weight: 800;
+  min-width: 0;
+  text-transform: uppercase;
+}
+
+.bitonic-bracket.asc {
+  border-color: #2A6F4E;
+  background: #EFECE6;
+  color: #2A6F4E;
+}
+
+.bitonic-bracket.desc {
+  border-color: #1B4965;
+  background: #EFECE6;
+  color: #1B4965;
+}
+
+.bitonic-bracket-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Active Array Cells */
+.bitonic-cell {
+  width: 100%;
+  border-radius: 0;
+  border: 2px solid #111111;
+  background: #FAF8F5;
+  padding: 0.34rem 0.12rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #111111;
+  position: relative;
+  transition: transform 0.14s ease,
+    background-color 0.14s ease,
+    border-color 0.14s ease,
+    opacity 0.14s ease;
+}
+
+.bitonic-cell.clickable {
+  cursor: pointer;
+}
+
+.bitonic-cell.clickable:hover {
+  background: #EFECE6;
+}
+
+.bitonic-cell.block-asc {
+  border-color: #2A6F4E;
+  background: #FAF8F5;
+}
+
+.bitonic-cell.block-desc {
+  border-color: #1B4965;
+  background: #FAF8F5;
+}
+
+.bitonic-cell.swapped {
+  border-color: #2A6F4E;
+  background: #E8F3EC;
+}
+
+.bitonic-cell.completed {
+  border-color: #2A6F4E;
+  background: #E8F3EC;
+}
+
+.bitonic-cell-worker {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.58rem;
+  font-weight: 800;
+  padding: 0.05rem 0.3rem;
+  border-radius: 0;
+  line-height: 1.2;
+  margin-bottom: 0.16rem;
+}
+
+.bitonic-cell-val {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.88rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: #111111;
+}
+
+.bitonic-cell-idx {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.58rem;
+  font-weight: 600;
+  color: #57554F;
+  line-height: 1.1;
+  margin-top: 0.14rem;
+}
+
+/* SVG Butterfly Arcs */
+.bitonic-svg-wrap {
+  width: 100%;
+  margin-top: 0.05rem;
+}
+
+.bitonic-butterfly-svg {
+  width: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.bitonic-empty-arcs {
+  padding: 0.55rem 0.7rem;
+  border-radius: 0;
+  border: 1.5px dashed #111111;
+  background: #EFECE6;
+  color: #57554F;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.72rem;
+  text-align: center;
+}
+
+/* 3. Parallel Core Comparisons */
+.bitonic-cores-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.bitonic-cores-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #111111;
+}
+
+.bitonic-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 0;
+  background: #2A6F4E;
+}
+
+.bitonic-cores-hint {
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  color: #57554F;
+}
+
+.bitonic-todos-btn {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #FAF8F5;
+  background: #1B4965;
+  border: 1.5px solid #1B4965;
+  border-radius: 0;
+  padding: 0.18rem 0.55rem;
+  cursor: pointer;
+}
+
+.bitonic-todos-btn:hover {
+  background: #111111;
+  border-color: #111111;
+}
+
+.bitonic-cores-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 0.45rem;
+}
+
+.bitonic-core-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+  padding: 0.38rem 0.55rem;
+  border-radius: 0;
+  border: 1.5px solid #111111;
+  background: #FAF8F5;
+  color: #111111;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 0.12s ease, border-color 0.12s ease, opacity 0.12s ease;
+}
+
+.bitonic-core-card:hover {
+  background: #EFECE6;
+}
+
+.bitonic-core-card.swapped {
+  border-color: #2A6F4E;
+  background: #E8F3EC;
+}
+
+.bitonic-core-left {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+.bitonic-core-badge {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.64rem;
+  font-weight: 800;
+  padding: 0.08rem 0.35rem;
+  border-radius: 0;
+}
+
+.bitonic-dir-pill {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.05rem 0.32rem;
+  border-radius: 0;
+  border: 1px solid #111111;
+}
+
+.bitonic-dir-pill.asc {
+  background: #2A6F4E;
+  color: #FAF8F5;
+  border-color: #2A6F4E;
+}
+
+.bitonic-dir-pill.desc {
+  background: #1B4965;
+  color: #FAF8F5;
+  border-color: #1B4965;
+}
+
+.bitonic-core-indices,
+.bitonic-core-vals {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #111111;
+}
+
+.bitonic-core-sep {
+  color: #57554F;
+  font-weight: 700;
+}
+
+.bitonic-status-pill {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.64rem;
+  font-weight: 800;
+  padding: 0.14rem 0.42rem;
+  border-radius: 0;
+  white-space: nowrap;
+  flex-shrink: 0;
+  border: 1px solid #111111;
+}
+
+.bitonic-status-pill.swapped {
+  background: #2A6F4E;
+  color: #FAF8F5;
+  border-color: #2A6F4E;
+}
+
+.bitonic-status-pill.kept {
+  background: #EFECE6;
+  color: #57554F;
+  border-color: #B8B3A8;
+}
+
+.bitonic-cores-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  padding: 0.55rem 0.7rem;
+  border: 1.5px dashed #111111;
+  background: #EFECE6;
+  font-size: 0.76rem;
+  color: #111111;
+}
+
+/* 4. Rule Help Modal */
+.bitonic-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(17, 17, 17, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 1000;
+}
+
+.bitonic-modal-card {
+  width: 100%;
+  max-width: 480px;
+  background: #FAF8F5;
+  border: 2px solid #111111;
+  border-radius: 0;
+  padding: 1rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  color: #111111;
+}
+
+.bitonic-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1.5px solid #111111;
+}
+
+.bitonic-modal-header h3 {
+  margin: 0;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.88rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #111111;
+}
+
+.bitonic-modal-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 0;
+  border: 1.5px solid #111111;
+  background: #EFECE6;
+  color: #111111;
+  cursor: pointer;
+}
+
+.bitonic-modal-close:hover {
+  background: #D9381E;
+  border-color: #D9381E;
+  color: #FAF8F5;
+}
+
+.bitonic-modal-desc {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: #111111;
+}
+
+.bitonic-modal-desc .mono {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-weight: 700;
+}
+
+.bitonic-modal-desc .mono-cyan {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  color: #2A6F4E;
+  font-weight: 800;
+}
+
+.bitonic-modal-desc .mono-purple {
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  color: #1B4965;
+  font-weight: 800;
+}
+
+.bitonic-schedule-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.bitonic-schedule-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 0.6rem;
+  border: 1.5px solid #111111;
+  background: #EFECE6;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.72rem;
+}
+
+.bitonic-schedule-row.active {
+  background: #1B4965;
+  color: #FAF8F5;
+  border-color: #1B4965;
+}
+
+.bitonic-schedule-k {
+  font-weight: 800;
+}
+
+.bitonic-schedule-d {
+  font-weight: 600;
+}
+
+.bitonic-modal-confirm {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.45rem 0.85rem;
+  border-radius: 0;
+  border: 1.5px solid #111111;
+  background: #111111;
+  color: #FAF8F5;
+  font-family: var(--font-mono, 'JetBrains Mono', monospace);
+  font-size: 0.74rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.bitonic-modal-confirm:hover {
+  background: #2A6F4E;
+  border-color: #2A6F4E;
+}

@@ -10,9 +10,10 @@ import {
   Share2
 } from 'lucide-react';
 import { WORKER_COLORS } from './Controls';
+import '../styles/quicksort.css';
 
 function hexToRgba(hex, alpha) {
-  const clean = (hex || '#38bdf8').replace('#', '');
+  const clean = (hex || '#1B4965').replace('#', '');
   const num = parseInt(clean, 16);
   const r = (num >> 16) & 255;
   const g = (num >> 8) & 255;
@@ -485,10 +486,9 @@ export default function QuickSortVisualizer({
                 return {
                   role: 'pivot',
                   style: {
-                    borderColor: '#fbbf24',
-                    backgroundColor: 'rgba(251, 191, 36, 0.16)',
-                    color: '#fde68a',
-                    boxShadow: '0 0 14px rgba(251, 191, 36, 0.28)'
+                    borderColor: '#D99B26',
+                    backgroundColor: 'rgba(217, 155, 38, 0.22)',
+                    color: '#111111'
                   }
                 };
               }
@@ -499,9 +499,9 @@ export default function QuickSortVisualizer({
               <span
                 className="qs-status-pill qs-pill-amber"
                 style={{
-                  borderColor: 'rgba(251, 191, 36, 0.45)',
-                  backgroundColor: 'rgba(251, 191, 36, 0.14)',
-                  color: '#fbbf24'
+                  borderColor: '#D99B26',
+                  backgroundColor: 'rgba(217, 155, 38, 0.16)',
+                  color: '#7C2D12'
                 }}
               >
                 Pivote = {data.pivotVal ?? '—'}
@@ -517,11 +517,11 @@ export default function QuickSortVisualizer({
               <div
                 className="qs-split-group qs-split-left"
                 style={{
-                  borderColor: 'rgba(56, 189, 248, 0.4)',
-                  backgroundColor: 'rgba(56, 189, 248, 0.06)'
+                  borderColor: '#1B4965',
+                  backgroundColor: 'rgba(27, 73, 101, 0.06)'
                 }}
               >
-                <span className="qs-split-title" style={{ color: '#38bdf8' }}>
+                <span className="qs-split-title" style={{ color: '#1B4965' }}>
                   Menores que {data.pivotVal}
                 </span>
                 {renderCells(
@@ -529,9 +529,9 @@ export default function QuickSortVisualizer({
                   () => ({
                     role: 'left',
                     style: {
-                      borderColor: 'rgba(56, 189, 248, 0.5)',
-                      backgroundColor: 'rgba(56, 189, 248, 0.14)',
-                      color: '#bae6fd'
+                      borderColor: '#1B4965',
+                      backgroundColor: 'rgba(27, 73, 101, 0.14)',
+                      color: '#1B4965'
                     }
                   }),
                   false
@@ -541,11 +541,11 @@ export default function QuickSortVisualizer({
               <div
                 className="qs-split-group qs-split-pivot"
                 style={{
-                  borderColor: 'rgba(251, 191, 36, 0.55)',
-                  backgroundColor: 'rgba(251, 191, 36, 0.1)'
+                  borderColor: '#D99B26',
+                  backgroundColor: 'rgba(217, 155, 38, 0.12)'
                 }}
               >
-                <span className="qs-split-title" style={{ color: '#fbbf24' }}>
+                <span className="qs-split-title" style={{ color: '#7C2D12' }}>
                   Pivote
                 </span>
                 {renderCells(
@@ -553,10 +553,9 @@ export default function QuickSortVisualizer({
                   () => ({
                     role: 'pivot',
                     style: {
-                      borderColor: '#fbbf24',
-                      backgroundColor: 'rgba(251, 191, 36, 0.2)',
-                      color: '#fde68a',
-                      boxShadow: '0 0 14px rgba(251, 191, 36, 0.28)'
+                      borderColor: '#D99B26',
+                      backgroundColor: 'rgba(217, 155, 38, 0.22)',
+                      color: '#111111'
                     }
                   }),
                   false
@@ -566,11 +565,11 @@ export default function QuickSortVisualizer({
               <div
                 className="qs-split-group qs-split-right"
                 style={{
-                  borderColor: 'rgba(168, 85, 247, 0.4)',
-                  backgroundColor: 'rgba(168, 85, 247, 0.06)'
+                  borderColor: '#7C2D12',
+                  backgroundColor: 'rgba(124, 45, 18, 0.06)'
                 }}
               >
-                <span className="qs-split-title" style={{ color: '#c084fc' }}>
+                <span className="qs-split-title" style={{ color: '#7C2D12' }}>
                   Mayores que {data.pivotVal}
                 </span>
                 {renderCells(
@@ -578,9 +577,9 @@ export default function QuickSortVisualizer({
                   () => ({
                     role: 'right',
                     style: {
-                      borderColor: 'rgba(168, 85, 247, 0.5)',
-                      backgroundColor: 'rgba(168, 85, 247, 0.14)',
-                      color: '#e9d5ff'
+                      borderColor: '#7C2D12',
+                      backgroundColor: 'rgba(124, 45, 18, 0.12)',
+                      color: '#7C2D12'
                     }
                   }),
                   false
@@ -592,9 +591,9 @@ export default function QuickSortVisualizer({
               <span
                 className="qs-status-pill qs-pill-amber"
                 style={{
-                  borderColor: 'rgba(251, 191, 36, 0.45)',
-                  backgroundColor: 'rgba(251, 191, 36, 0.14)',
-                  color: '#fbbf24'
+                  borderColor: '#D99B26',
+                  backgroundColor: 'rgba(217, 155, 38, 0.16)',
+                  color: '#7C2D12'
                 }}
               >
                 Partición completa · {data.pivotVal} en su posición definitiva
@@ -610,19 +609,19 @@ export default function QuickSortVisualizer({
               <div
                 className="qs-spawn-pivot-box"
                 style={{
-                  borderColor: 'rgba(251, 191, 36, 0.55)',
-                  backgroundColor: 'rgba(251, 191, 36, 0.1)'
+                  borderColor: '#D99B26',
+                  backgroundColor: 'rgba(217, 155, 38, 0.12)'
                 }}
               >
-                <span className="qs-spawn-pivot-label" style={{ color: '#fbbf24' }}>
+                <span className="qs-spawn-pivot-label" style={{ color: '#7C2D12' }}>
                   Pivote fijo
                 </span>
                 <div
                   className="qs-cell qs-cell-pivot"
                   style={{
-                    borderColor: '#fbbf24',
-                    backgroundColor: 'rgba(251, 191, 36, 0.2)',
-                    color: '#fde68a'
+                    borderColor: '#D99B26',
+                    backgroundColor: 'rgba(217, 155, 38, 0.22)',
+                    color: '#111111'
                   }}
                 >
                   <span className="qs-cell-val">{data.pivotVal}</span>
@@ -638,7 +637,7 @@ export default function QuickSortVisualizer({
                   viewBox="0 0 400 56"
                   preserveAspectRatio="none"
                 >
-                  <circle cx="200" cy="6" r="4" fill="#fbbf24" />
+                  <circle cx="200" cy="6" r="4" fill="#D99B26" />
                   {data.spawnLanes.map((lane, idx) => {
                     const count = data.spawnLanes.length;
                     const targetX = count === 1 ? 200 : ((idx + 0.5) / count) * 400;
@@ -705,9 +704,9 @@ export default function QuickSortVisualizer({
                       () => ({
                         role: lane.side === 'right' ? 'right' : 'left',
                         style: {
-                          borderColor: hexToRgba(workerColor, 0.55),
-                          backgroundColor: hexToRgba(workerColor, 0.14),
-                          color: '#f8fafc'
+                          borderColor: workerColor,
+                          backgroundColor: hexToRgba(workerColor, 0.12),
+                          color: '#111111'
                         }
                       }),
                       false
@@ -759,7 +758,7 @@ export default function QuickSortVisualizer({
                       </span>
 
                       {task.pivotVal !== undefined && !task.isSorted && (
-                        <span className="qs-pivot-note" style={{ color: '#fbbf24' }}>
+                        <span className="qs-pivot-note" style={{ color: '#7C2D12' }}>
                           pivote = {task.pivotVal}
                         </span>
                       )}
@@ -768,9 +767,9 @@ export default function QuickSortVisualizer({
                         <span
                           className="qs-sorted-tag"
                           style={{
-                            color: '#34d399',
-                            backgroundColor: 'rgba(52, 211, 153, 0.14)',
-                            borderColor: 'rgba(52, 211, 153, 0.4)'
+                            color: '#2A6F4E',
+                            backgroundColor: 'rgba(42, 111, 78, 0.14)',
+                            borderColor: '#2A6F4E'
                           }}
                         >
                           ordenado
@@ -787,16 +786,16 @@ export default function QuickSortVisualizer({
                             return {
                               role: 'pivot',
                               style: {
-                                borderColor: '#fbbf24',
-                                backgroundColor: 'rgba(251, 191, 36, 0.2)',
-                                color: '#fde68a'
+                                borderColor: '#D99B26',
+                                backgroundColor: 'rgba(217, 155, 38, 0.22)',
+                                color: '#111111'
                               }
                             };
                           }
                           return {
                             role: 'neutral',
                             style: {
-                              borderColor: hexToRgba(workerColor, 0.35)
+                              borderColor: workerColor
                             }
                           };
                         },
@@ -818,9 +817,9 @@ export default function QuickSortVisualizer({
                             () => ({
                               role: 'sorted',
                               style: {
-                                borderColor: 'rgba(52, 211, 153, 0.55)',
-                                backgroundColor: 'rgba(52, 211, 153, 0.14)',
-                                color: '#a7f3d0'
+                                borderColor: '#2A6F4E',
+                                backgroundColor: 'rgba(42, 111, 78, 0.14)',
+                                color: '#2A6F4E'
                               }
                             }),
                             false
@@ -835,9 +834,9 @@ export default function QuickSortVisualizer({
                               () => ({
                                 role: 'left',
                                 style: {
-                                  borderColor: 'rgba(56, 189, 248, 0.45)',
-                                  backgroundColor: 'rgba(56, 189, 248, 0.12)',
-                                  color: '#bae6fd'
+                                  borderColor: '#1B4965',
+                                  backgroundColor: 'rgba(27, 73, 101, 0.12)',
+                                  color: '#1B4965'
                                 }
                               }),
                               false
@@ -852,9 +851,9 @@ export default function QuickSortVisualizer({
                               () => ({
                                 role: 'pivot',
                                 style: {
-                                  borderColor: '#fbbf24',
-                                  backgroundColor: 'rgba(251, 191, 36, 0.2)',
-                                  color: '#fde68a'
+                                  borderColor: '#D99B26',
+                                  backgroundColor: 'rgba(217, 155, 38, 0.22)',
+                                  color: '#111111'
                                 }
                               }),
                               false
@@ -869,9 +868,9 @@ export default function QuickSortVisualizer({
                               () => ({
                                 role: 'right',
                                 style: {
-                                  borderColor: 'rgba(168, 85, 247, 0.45)',
-                                  backgroundColor: 'rgba(168, 85, 247, 0.12)',
-                                  color: '#e9d5ff'
+                                  borderColor: '#7C2D12',
+                                  backgroundColor: 'rgba(124, 45, 18, 0.12)',
+                                  color: '#7C2D12'
                                 }
                               }),
                               false
@@ -886,9 +885,9 @@ export default function QuickSortVisualizer({
                               return {
                                 role: 'pivot',
                                 style: {
-                                  borderColor: '#fbbf24',
-                                  backgroundColor: 'rgba(251, 191, 36, 0.2)',
-                                  color: '#fde68a'
+                                  borderColor: '#D99B26',
+                                  backgroundColor: 'rgba(217, 155, 38, 0.22)',
+                                  color: '#111111'
                                 }
                               };
                             }
@@ -896,9 +895,9 @@ export default function QuickSortVisualizer({
                               return {
                                 role: 'left',
                                 style: {
-                                  borderColor: 'rgba(56, 189, 248, 0.45)',
-                                  backgroundColor: 'rgba(56, 189, 248, 0.12)',
-                                  color: '#bae6fd'
+                                  borderColor: '#1B4965',
+                                  backgroundColor: 'rgba(27, 73, 101, 0.12)',
+                                  color: '#1B4965'
                                 }
                               };
                             }
@@ -906,17 +905,18 @@ export default function QuickSortVisualizer({
                               return {
                                 role: 'right',
                                 style: {
-                                  borderColor: 'rgba(168, 85, 247, 0.45)',
-                                  backgroundColor: 'rgba(168, 85, 247, 0.12)',
-                                  color: '#e9d5ff'
+                                  borderColor: '#7C2D12',
+                                  backgroundColor: 'rgba(124, 45, 18, 0.12)',
+                                  color: '#7C2D12'
                                 }
                               };
                             }
                             return {
                               role: 'sorted',
                               style: {
-                                borderColor: hexToRgba(workerColor, 0.5),
-                                backgroundColor: hexToRgba(workerColor, 0.12)
+                                borderColor: workerColor,
+                                backgroundColor: hexToRgba(workerColor, 0.12),
+                                color: '#111111'
                               }
                             };
                           },
@@ -938,9 +938,9 @@ export default function QuickSortVisualizer({
               <span
                 className="qs-status-pill qs-pill-done"
                 style={{
-                  borderColor: 'rgba(52, 211, 153, 0.45)',
-                  backgroundColor: 'rgba(52, 211, 153, 0.14)',
-                  color: '#34d399'
+                  borderColor: '#2A6F4E',
+                  backgroundColor: 'rgba(42, 111, 78, 0.14)',
+                  color: '#2A6F4E'
                 }}
               >
                 <CheckCircle2 size={14} />
@@ -958,9 +958,9 @@ export default function QuickSortVisualizer({
                   return {
                     role: 'left',
                     style: {
-                      borderColor: 'rgba(56, 189, 248, 0.55)',
-                      backgroundColor: 'rgba(56, 189, 248, 0.14)',
-                      color: '#bae6fd'
+                      borderColor: '#1B4965',
+                      backgroundColor: 'rgba(27, 73, 101, 0.14)',
+                      color: '#1B4965'
                     }
                   };
                 }
@@ -968,19 +968,18 @@ export default function QuickSortVisualizer({
                   return {
                     role: 'pivot',
                     style: {
-                      borderColor: '#fbbf24',
-                      backgroundColor: 'rgba(251, 191, 36, 0.22)',
-                      color: '#fde68a',
-                      boxShadow: '0 0 14px rgba(251, 191, 36, 0.26)'
+                      borderColor: '#D99B26',
+                      backgroundColor: 'rgba(217, 155, 38, 0.22)',
+                      color: '#111111'
                     }
                   };
                 }
                 return {
                   role: 'right',
                   style: {
-                    borderColor: 'rgba(168, 85, 247, 0.55)',
-                    backgroundColor: 'rgba(168, 85, 247, 0.14)',
-                    color: '#e9d5ff'
+                    borderColor: '#7C2D12',
+                    backgroundColor: 'rgba(124, 45, 18, 0.12)',
+                    color: '#7C2D12'
                   }
                 };
               }
@@ -988,9 +987,9 @@ export default function QuickSortVisualizer({
               return {
                 role: 'sorted',
                 style: {
-                  borderColor: 'rgba(52, 211, 153, 0.55)',
-                  backgroundColor: 'rgba(52, 211, 153, 0.14)',
-                  color: '#a7f3d0'
+                  borderColor: '#2A6F4E',
+                  backgroundColor: 'rgba(42, 111, 78, 0.14)',
+                  color: '#2A6F4E'
                 }
               };
             })}
@@ -1006,7 +1005,7 @@ export default function QuickSortVisualizer({
       <footer className="guided-summary-grid">
         <div className="guided-summary-card">
           <div className="guided-summary-title">
-            <Info size={14} color="#38bdf8" />
+            <Info size={14} color="#1B4965" />
             <span>Idea clave</span>
           </div>
           <p className="guided-summary-text">
@@ -1016,7 +1015,7 @@ export default function QuickSortVisualizer({
 
         <div className="guided-summary-card">
           <div className="guided-summary-title">
-            <Gauge size={14} color="#c084fc" />
+            <Gauge size={14} color="#7C2D12" />
             <span>Complejidad</span>
           </div>
           <p className="guided-summary-text">

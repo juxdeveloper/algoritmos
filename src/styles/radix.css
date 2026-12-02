@@ -1,0 +1,608 @@
+/* ==========================================================================
+   Radix Sort Paralelo — Swiss Brutalist Academic Design System
+   Light mode only: #F4F1EA canvas, #EFECE6 secondary, #FAF8F5 panels,
+   #111111 1.5px–2px borders, 0px radius, zero gradients, zero glow.
+   ========================================================================== */
+
+.guided-visualizer.radix-visualizer {
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.75rem 0.9rem 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  background: #F4F1EA;
+  color: #111111;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.guided-visualizer.radix-visualizer.guided-focus-mode {
+  background: #EFECE6;
+}
+
+/* Cards */
+.radix-visualizer .guided-card {
+  background: #FAF8F5;
+  border: 2px solid #111111;
+  border-radius: 0px;
+  padding: 0.65rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.radix-visualizer.guided-focus-mode .guided-card {
+  border-color: #1B4965;
+  border-width: 2px;
+}
+
+/* Step Bar */
+.radix-visualizer .guided-stepbar-card {
+  background: #FAF8F5;
+  border: 2px solid #111111;
+  border-radius: 0px;
+  padding: 0.5rem 0.7rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.radix-visualizer .guided-step-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  flex: 1 1 300px;
+  min-width: 0;
+}
+
+.radix-visualizer .guided-step-pill {
+  appearance: none;
+  border: 1.5px solid #111111;
+  background: #EFECE6;
+  color: #57554F;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.25rem 0.55rem;
+  border-radius: 0px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.12s ease, color 0.12s ease, border-color 0.12s ease;
+}
+
+.radix-visualizer .guided-step-pill:hover {
+  color: #111111;
+  background: #FAF8F5;
+  border-color: #1B4965;
+}
+
+.radix-visualizer .guided-step-pill.done {
+  background: #FAF8F5;
+  border-color: #2A6F4E;
+  color: #2A6F4E;
+}
+
+.radix-visualizer .guided-step-pill.active {
+  background: #1B4965;
+  border-color: #111111;
+  color: #FAF8F5;
+}
+
+.radix-visualizer .guided-step-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.radix-visualizer .guided-classic-btn,
+.radix-visualizer .guided-focus-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.28rem 0.6rem;
+  border-radius: 0px;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.7rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+  border: 1.5px solid #111111;
+}
+
+.radix-visualizer .guided-classic-btn {
+  background: #EFECE6;
+  color: #111111;
+  border-color: #111111;
+}
+
+.radix-visualizer .guided-classic-btn:hover:not(:disabled) {
+  background: #111111;
+  color: #FAF8F5;
+}
+
+.radix-visualizer .guided-classic-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.radix-visualizer .guided-focus-btn {
+  background: #FAF8F5;
+  color: #57554F;
+}
+
+.radix-visualizer .guided-focus-btn:hover {
+  color: #1B4965;
+  border-color: #1B4965;
+}
+
+.radix-visualizer .guided-focus-btn.active {
+  background: #1B4965;
+  color: #FAF8F5;
+  border-color: #111111;
+}
+
+/* Card Header */
+.radix-visualizer .guided-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.35rem;
+  border-bottom: 1.5px solid #111111;
+}
+
+.radix-visualizer .guided-card-title {
+  font-size: 0.82rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #111111;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Pass Badge */
+.radix-visualizer .radix-pass-badge {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.18rem 0.55rem;
+  border-radius: 0px;
+  background: #EFECE6;
+  color: #111111;
+  border: 1.5px solid #D99B26;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.radix-visualizer .radix-pass-badge.done {
+  background: #2A6F4E;
+  color: #FAF8F5;
+  border-color: #111111;
+}
+
+/* Worker Legend */
+.radix-visualizer .radix-worker-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
+
+.radix-visualizer .radix-worker-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 0.16rem 0.48rem;
+  border-radius: 0px;
+  border: 1.5px solid #111111;
+}
+
+.radix-visualizer .radix-worker-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 0px;
+  flex-shrink: 0;
+}
+
+/* Array Grid */
+.radix-visualizer .radix-array-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 0.4rem;
+  width: 100%;
+}
+
+.radix-visualizer .radix-array-grid.cols-8 {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.radix-visualizer .radix-array-grid.scrollable {
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 0.2rem;
+}
+
+.radix-visualizer .radix-el-card,
+.radix-visualizer .radix-dest-card-item {
+  background: #EFECE6;
+  border: 1.5px solid #111111;
+  border-radius: 0px;
+  padding: 0.35rem 0.3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.16rem;
+  min-width: 0;
+}
+
+.radix-visualizer .radix-dest-card-item.done {
+  border-color: #2A6F4E;
+  background: #FAF8F5;
+}
+
+.radix-visualizer .radix-worker-pill {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.62rem;
+  font-weight: 800;
+  padding: 0.06rem 0.32rem;
+  border-radius: 0px;
+  line-height: 1.25;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.radix-visualizer .radix-el-val {
+  font-family: var(--font-mono, monospace);
+  font-size: 1rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #111111;
+}
+
+.radix-visualizer.guided-focus-mode .radix-el-val {
+  font-size: 1.15rem;
+}
+
+/* Active Digit Highlight — Swiss Ochre Ink */
+.radix-visualizer .radix-digit-highlight {
+  color: #111111;
+  background: #D99B26;
+  border-bottom: 2px solid #111111;
+  border-radius: 0px;
+  padding: 0 2px;
+}
+
+.radix-visualizer .radix-el-idx {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.62rem;
+  color: #57554F;
+}
+
+/* Init Prompt */
+.radix-visualizer .radix-init-prompt {
+  background: #EFECE6;
+  border: 1.5px dashed #1B4965;
+  border-radius: 0px;
+  padding: 0.7rem 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.radix-visualizer .radix-init-prompt-text {
+  font-size: 0.78rem;
+  color: #111111;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.radix-visualizer .radix-init-prompt-text strong {
+  color: #1B4965;
+}
+
+.radix-visualizer .radix-next-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.36rem 0.75rem;
+  border-radius: 0px;
+  background: #1B4965;
+  color: #FAF8F5;
+  border: 1.5px solid #111111;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.radix-visualizer .radix-next-cta:hover {
+  background: #111111;
+}
+
+/* Done Metrics */
+.radix-visualizer .radix-done-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.radix-visualizer .radix-metric-box {
+  background: #EFECE6;
+  border: 1.5px solid #2A6F4E;
+  border-radius: 0px;
+  padding: 0.55rem 0.7rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.16rem;
+}
+
+.radix-visualizer .radix-metric-label {
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #57554F;
+}
+
+.radix-visualizer .radix-metric-value {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.88rem;
+  font-weight: 800;
+  color: #2A6F4E;
+}
+
+/* Histogram & Prefix Matrix Table */
+.radix-visualizer .radix-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border: 1.5px solid #111111;
+  border-radius: 0px;
+  background: #FAF8F5;
+}
+
+.radix-visualizer .radix-matrix-table {
+  width: 100%;
+  min-width: 520px;
+  border-collapse: collapse;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.74rem;
+  text-align: center;
+}
+
+.radix-visualizer .radix-matrix-table th,
+.radix-visualizer .radix-matrix-table td {
+  padding: 0.34rem 0.3rem;
+  border-bottom: 1px solid #111111;
+  border-right: 1px solid rgba(17, 17, 17, 0.15);
+}
+
+.radix-visualizer .radix-matrix-table th {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #57554F;
+  background: #EFECE6;
+}
+
+.radix-visualizer .radix-matrix-table th.active-digit {
+  color: #111111;
+  background: #D99B26;
+}
+
+.radix-visualizer .radix-matrix-table td.active-col {
+  background: rgba(217, 155, 38, 0.1);
+}
+
+.radix-visualizer .radix-row-label {
+  text-align: left !important;
+  padding-left: 0.6rem !important;
+  font-weight: 800;
+  white-space: nowrap;
+  background: #FAF8F5;
+}
+
+.radix-visualizer .radix-count-cell {
+  color: #57554F;
+}
+
+.radix-visualizer .radix-count-cell.has-count {
+  color: #111111;
+  font-weight: 800;
+}
+
+.radix-visualizer .radix-offset-row td {
+  background: rgba(42, 111, 78, 0.08);
+  border-top: 1.5px solid #2A6F4E;
+}
+
+.radix-visualizer .radix-offset-label {
+  color: #2A6F4E;
+}
+
+.radix-visualizer .radix-offset-pill {
+  display: inline-block;
+  padding: 0.06rem 0.32rem;
+  border-radius: 0px;
+  background: #2A6F4E;
+  color: #FAF8F5;
+  border: 1px solid #111111;
+  font-weight: 800;
+}
+
+.radix-visualizer .radix-offset-empty {
+  color: #57554F;
+}
+
+/* Barrier & Waiting Pills */
+.radix-visualizer .radix-barrier-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.18rem 0.55rem;
+  border-radius: 0px;
+  background: #D9381E;
+  color: #FAF8F5;
+  border: 1.5px solid #111111;
+}
+
+.radix-visualizer .radix-waiting-pill {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #1B4965;
+  padding: 0.18rem 0.55rem;
+  border-radius: 0px;
+  background: #EFECE6;
+  border: 1.5px solid #1B4965;
+}
+
+/* Empty Destination Slot */
+.radix-visualizer .radix-dest-empty {
+  border: 1.5px dashed #57554F;
+  border-radius: 0px;
+  padding: 0.45rem 0.3rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.14rem;
+  background: #EFECE6;
+  color: #57554F;
+  font-family: var(--font-mono, monospace);
+  min-width: 0;
+}
+
+.radix-visualizer .radix-dest-empty-word {
+  font-size: 0.66rem;
+  font-style: italic;
+}
+
+/* Narrative Banner & Keypoints */
+.radix-visualizer .guided-narrative-card {
+  background: #FAF8F5;
+  border: 2px solid #111111;
+  border-radius: 0px;
+  padding: 0.65rem 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.radix-visualizer .guided-narrative-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.radix-visualizer .guided-step-counter {
+  font-family: var(--font-mono, monospace);
+  font-size: 0.68rem;
+  font-weight: 800;
+  padding: 0.18rem 0.55rem;
+  border-radius: 0px;
+  background: #1B4965;
+  color: #FAF8F5;
+  border: 1.5px solid #111111;
+  white-space: nowrap;
+}
+
+.radix-visualizer .guided-narrative-title {
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #111111;
+  margin: 0 0 0.16rem 0;
+}
+
+.radix-visualizer .guided-narrative-desc {
+  font-size: 0.78rem;
+  color: #57554F;
+  line-height: 1.45;
+  margin: 0;
+}
+
+.radix-visualizer .guided-keypoints-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+  padding-top: 0.5rem;
+  border-top: 1.5px solid #111111;
+}
+
+.radix-visualizer .guided-keypoint-item {
+  background: #EFECE6;
+  border: 1.5px solid #111111;
+  border-radius: 0px;
+  padding: 0.45rem 0.6rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.14rem;
+}
+
+.radix-visualizer .guided-keypoint-title {
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: #1B4965;
+}
+
+.radix-visualizer .guided-keypoint-body {
+  font-size: 0.7rem;
+  color: #111111;
+  line-height: 1.38;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .radix-visualizer .radix-done-metrics,
+  .radix-visualizer .guided-keypoints-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 640px) {
+  .guided-visualizer.radix-visualizer {
+    padding: 0.55rem 0.5rem 0.75rem;
+    gap: 0.55rem;
+  }
+  .radix-visualizer .guided-card,
+  .radix-visualizer .guided-stepbar-card,
+  .radix-visualizer .guided-narrative-card {
+    padding: 0.55rem;
+  }
+  .radix-visualizer .radix-array-grid.cols-8 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .radix-visualizer .radix-array-grid {
+    grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+    gap: 0.35rem;
+  }
+  .radix-visualizer .guided-step-pills {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 0.2rem;
+  }
+}

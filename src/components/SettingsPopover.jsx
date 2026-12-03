@@ -15,6 +15,7 @@ export default function SettingsPopover({
   setNumWorkers,
   showWorkersInPopover = false,
   onLoadClassicExample = null,
+  align = 'left',
 }) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef(null);
@@ -59,7 +60,12 @@ export default function SettingsPopover({
       </button>
 
       {open && (
-        <div className="absolute right-0 lg:left-0 lg:right-auto top-full mt-2 w-72 bg-[#FAF8F5] border-2 border-[#111111] shadow-brutal-lg z-40">
+        <div
+          className={[
+            'absolute top-full mt-2 w-72 bg-[#FAF8F5] border-2 border-[#111111] shadow-brutal-lg z-40',
+            align === 'right' ? 'right-0' : 'right-0 lg:left-0 lg:right-auto',
+          ].join(' ')}
+        >
           <div className="px-3 py-2 bg-[#111111] text-[#F4F1EA] flex items-center justify-between">
             <span className="font-display text-[11px] font-bold uppercase tracking-wider">
               Parámetros de Simulación

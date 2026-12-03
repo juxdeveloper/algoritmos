@@ -256,6 +256,7 @@ export default function RaceArena() {
 
           <SettingsPopover
             showWorkersInPopover={true}
+            align="right"
             arraySize={arraySize}
             setArraySize={setArraySize}
             suitableSizes={[8, 16, 32, 64]}
